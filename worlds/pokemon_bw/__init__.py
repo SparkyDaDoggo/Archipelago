@@ -321,20 +321,29 @@ class PokemonBWWorld(World):
             state.pokemon_bw_lvl[game_name][self.player][int(item.name[6:]) // 5] -= 1
         return change
 
-    def pre_output(self):
-        distances = PokemonBWWorld.distances_by_sphere  # already initialized on class definition
-        for player in self.multiworld.get_game_players(self.game):
-            distances[player] = {}
-        dist = 0
-        for sphere in self.multiworld.get_spheres():
+    @classmethod
+    def stage_pre_output(cls, multiworld: MultiWorld):
+        distances: dict[int, dict[str, int]] = getattr(multiworld, "bw_distances_by_sphere", None)
+        max_distances: dict[int, int] = getattr(multiworld, "bw_max_distances_by_sphere", None)
+        if distances is None:
+            distances = multiworld.bw_distances_by_sphere = {}
+        if max_distances is None:
+            max_distances = multiworld.bw_max_distances_by_sphere = {}
+        all_players = multiworld.get_game_players(game_name)
+        for player in all_players:
+            distances[player] = {}  # This should hopefully make pre-release compatible with full release
+            max_distances[player] = 0
+        for sphere in multiworld.get_spheres():
+            has_any = {player: False for player in all_players}
             for loc in sphere:
-                if loc.player not in distances:
+                if loc.player not in has_any:
                     continue
                 reg = loc.parent_region
                 if reg and reg.name not in distances[loc.player]:
-                    distances[loc.player][reg.name] = dist
-            dist += 1
-        PokemonBWWorld.max_distance_by_sphere = dist - 1
+                    distances[loc.player][reg.name] = max_distances[loc.player]
+                    has_any[loc.player] = True
+            for player in has_any:
+                max_distances[player] += has_any[player]
 
     def generate_output(self, output_directory: str) -> None:
         if self.options.version == "black":

@@ -22,12 +22,14 @@ def write_patch(bw_patch_instance: "PokemonBWPatch", opened_zipfile: zipfile.Zip
         100 if mods.is_tolerance_100 else -1,
     ))
     tolerance = 20 if tolerance == -1 else tolerance
-    all_distances = bw_patch_instance.world.__class__.distances_by_sphere
+
     first_level: dict[str, tuple[int, int]] = {}
+    all_distances = bw_patch_instance.world.multiworld.bw_distances_by_sphere
     assert bw_patch_instance.world.player in all_distances, \
         f"Sphere distances for player {bw_patch_instance.world.player} missing"
     distances = all_distances[bw_patch_instance.world.player]
-    max_distance = bw_patch_instance.world.__class__.max_distance_by_sphere
+    max_distance = bw_patch_instance.world.multiworld.bw_max_distances_by_sphere.get(bw_patch_instance.world.player, -1)
+    assert max_distance != -1, f"Max sphere distance for player {bw_patch_instance.world.player} missing"
 
     # regarding modify levels
     mod_value = bw_patch_instance.world.options.modify_levels.value

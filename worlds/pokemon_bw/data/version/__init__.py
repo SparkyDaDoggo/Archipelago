@@ -10,9 +10,10 @@ class VersionCompatibility(NamedTuple):
 
 
 # DO NOT put any number higher than 255
-version: tuple[int, int, int] = (0, 4, 5)
+version: tuple[int, int, int] = (0, 4, 6)
 
 compatibility: dict[tuple[int, int, int], VersionCompatibility] = {
+    (0, 4, 6): VersionCompatibility((0, 4, 0), (0, 4, 0), (0, 4, 5), (0, 4, 6), (0, 6, 7)),
     (0, 4, 5): VersionCompatibility((0, 4, 0), (0, 4, 0), (0, 4, 5), (0, 4, 5), (0, 6, 7)),
     (0, 4, 4): VersionCompatibility((0, 4, 0), (0, 4, 0), (0, 4, 4), (0, 4, 4), (0, 6, 7)),
     (0, 4, 3): VersionCompatibility((0, 4, 0), (0, 4, 0), (0, 4, 3), (0, 4, 3), (0, 6, 7)),
@@ -146,7 +147,7 @@ def build(pre: bool):
             "version": container_version,
             "compatible_version": 7,
         }
-        manifest = orjson.dumps(metadata)
+        manifest = orjson.dumps(metadata, option=orjson.OPT_INDENT_2)
         with open("../../archipelago.json", "wb") as manifest_out:
             manifest_out.write(manifest)
         with open("./game.py", "wt") as game_out:
