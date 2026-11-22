@@ -1,5 +1,8 @@
 # Important stuff
 
+for main branch:
+- progressive power modifier "resets" halfway through
+
 apworld
 - region connections rework
 - Expand plugins to client

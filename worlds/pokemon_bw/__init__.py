@@ -14,6 +14,7 @@ from .data import RulesDict
 from .data.version.game import name as game_name
 from .plugins import Plugin
 from .options.groups import option_groups
+from .mixin import EncounterMixinData, PokemonBWMixin, collect, remove
 
 bizhawk_client.register_client()
 
@@ -215,6 +216,7 @@ class PokemonBWWorld(World):
         self.type_chart: dict[tuple[str, str], int] | None = None
         self.catchable_species_data: dict[str, SpeciesEntry] | None = None
         self.starting_season: str = "Spring"
+        self.regions_mixin: dict[str, EncounterMixinData] = {}
 
         self.ut_active: bool = False
         self.location_id_to_alias: dict[int, str] = {}
@@ -313,14 +315,14 @@ class PokemonBWWorld(World):
 
     def collect(self, state: CollectionState | locations.PokemonBWMixin, item: Item) -> bool:
         change = super().collect(state, item)
-        if change and item.name.startswith("[Lvl]"):
-            state.pokemon_bw_lvl[game_name][self.player][int(item.name[6:]) // 5] += 1
+        if change and item.name[0] == "[":
+            collect(self, state, item)
         return change
 
     def remove(self, state: CollectionState | locations.PokemonBWMixin, item: Item) -> bool:
         change = super().remove(state, item)
-        if change and item.name.startswith("[Lvl]"):
-            state.pokemon_bw_lvl[game_name][self.player][int(item.name[6:]) // 5] -= 1
+        if change and item.name[0] == "[":
+            remove(self, state, item)
         return change
 
     def pre_output(self):
