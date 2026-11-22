@@ -8,6 +8,8 @@ apworld
 - black city map id needs to be changed for tracker, because 0 is bad
 - ranger/breeder location group
 - post badge gates location group
+- big jumps in sphere scaling => remove empty spheres from calculations
+- charles, elmer, and lou are just annoying
 
 rom
 - trainer flags setzen lassen wo es in den scripts fehlt und dann besiegte trainer IDs ins datastorage
