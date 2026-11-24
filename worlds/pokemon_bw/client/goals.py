@@ -63,7 +63,7 @@ async def defeat_cynthia(client: "PokemonBWClient", ctx: "BizHawkClientContext")
 
 
 async def encounter_cobalion(client: "PokemonBWClient", ctx: "BizHawkClientContext") -> bool:
-    return client.get_flag(649)
+    return client.get_flag(0x1E1)
 
 
 async def verify_tms_hms(client: "PokemonBWClient", ctx: "BizHawkClientContext") -> bool:

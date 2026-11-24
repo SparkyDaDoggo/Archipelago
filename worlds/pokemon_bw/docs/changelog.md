@@ -1,6 +1,14 @@
 # Changelog
 Versions are sorted in ascending order, i.e. the most recent changes are at the top.
 
+## 0.4.7
+
+- Fixed the Cobalion goal condition resetting when rebattling the elite 4 or talking to the legendaries guy in Accumula Town
+
+### Is this version compatible with older multiworld slots and save files?
+Yes, back to 0.4.0
+However, UT might be inaccurate when tracking worlds generated before 0.4.6
+
 ## 0.4.6
 
 - Fixed unnecessarily repeated calculation of sphere distances
