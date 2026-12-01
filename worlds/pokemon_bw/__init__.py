@@ -471,7 +471,8 @@ class PokemonBWWorld(World):
         from .generate.pokemon.evolutions import organize_for_tracker as organize_evos
         from .generate.encounter.trainers import organize_for_tracker as organize_trainers
 
-        slot_data = self.extended_slot_data()
+        slot_data = self.extended_slot_data().copy()
+        slot_data["options"] = slot_data["options"].copy()
         slot_data["options"]["text_plando"] = []
         slot_data["options"]["plugin_options"] = {}
 
