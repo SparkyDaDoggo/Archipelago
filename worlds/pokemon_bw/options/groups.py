@@ -49,14 +49,14 @@ option_groups = [
         ModifyItemPool,
         ModifyLogic,
         FillerItemsBlacklist,
-    ]),
-    OptionGroup("Miscellaneous", [
         AdjustLevels,
         ModifyLevels,
         ModifyEncounterRates,
+        ReplaceEvoMethods,
+    ]),
+    OptionGroup("Miscellaneous", [
         ExpMultiplier,
         AllPokemonSeen,
-        ReplaceEvoMethods,
         MasterBallSeller,
         # StartInventoryPool, not allowed in new option group
         FunnyDialog,

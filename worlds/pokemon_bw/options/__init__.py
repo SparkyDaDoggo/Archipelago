@@ -987,15 +987,15 @@ class PokemonBWOptions(PerGameCommonOptions):
     modify_item_pool: ModifyItemPool
     modify_logic: ModifyLogic
     filler_items_blacklist: FillerItemsBlacklist
-
-    # Miscellaneous
     adjust_levels: AdjustLevels
     modify_levels: ModifyLevels
     modify_encounter_rates: ModifyEncounterRates
+    replace_evo_methods: ReplaceEvoMethods
+
+    # Miscellaneous
     exp_multiplier: ExpMultiplier
     all_pokemon_seen: AllPokemonSeen
     # add_fairy_type: AddFairyType
-    replace_evo_methods: ReplaceEvoMethods
     master_ball_seller: MasterBallSeller
     # deathlink: DeathLink  # Needs to be imported from base options
     # wonder_trade: WonderTrade
