@@ -26,11 +26,12 @@ table: dict[str, FlagLocationData] = {
     "Striaton City - Item from Amanita": FlagLocationData(0x18C, always_default, "Striaton City East Upper House 2F", None, has_fought_plasma_dreamyard),
     "Striaton City - Item from fisherman": FlagLocationData(187, always_default, "Striaton City", None, can_use_surf),
     "Striaton Gym - Gym guide item": FlagLocationData(118, always_default, "Striaton Gym", None, None),
+    # TODO remove the pokémon prefix from pokémon breeder, so that the names are in line with the other two breeders and the rangers
     "Route 3 - Item from pokémon breeder Adelaide": FlagLocationData(1420+20, always_default, "Route 3 North", None, None),
+    "Route 3 - Item from pokémon breeder Galen": FlagLocationData(1420+19, always_default, "Route 3 South", None, can_use_surf),
     "Route 3 - Item from girl after Wellspring Cave #1": FlagLocationData(0x18E, always_default, "Route 3 North", None, IF(shuffled_doors, has_fought_plasma_wellspring)),
     "Route 3 - Item from girl after Wellspring Cave #2": FlagLocationData(0x18E, always_default, "Route 3 North", None, IF(shuffled_doors, has_fought_plasma_wellspring)),
     "Route 3 - Item from girl after Wellspring Cave #3": FlagLocationData(0x18E, always_default, "Route 3 North", None, IF(shuffled_doors, has_fought_plasma_wellspring)),
-    "Route 3 - Item from pokémon breeder Galen": FlagLocationData(1420+19, always_default, "Route 3 South", None, can_use_surf),
     "Nacrene City - Item from Cheren #1": FlagLocationData(0x194, always_default, "Nacrene City", None, None),
     "Nacrene City - Item from Cheren #2": FlagLocationData(0x194, always_default, "Nacrene City", None, None),
     "Nacrene City - Item from Cheren #3": FlagLocationData(0x194, always_default, "Nacrene City", None, None),

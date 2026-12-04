@@ -553,8 +553,8 @@ table: list[TrainerData] = [
     TrainerData(542, "Morimoto", "Game Freak Headquarters", "GAME FREAK", 6, None, True, True, 18, None, 0, access_rule=has_beaten_ghetsis),
     TrainerData(543, "Tanya", "Royal Unova", "Maid", 1, None, False, False, 8, None, 0),
     # TODO remove time requirement
-    TrainerData(544, "Morgann", "Tubeline Bridge", "Biker", 1, None, False, False, 8, None, 0, logic_inc_rule=disabled),
-    TrainerData(545, "Jeremy", "Tubeline Bridge", "Biker", 3, None, False, False, 8, None, 0, logic_inc_rule=disabled),
+    TrainerData(544, "Morgann", "Tubeline Bridge", "Biker", 1, None, False, False, 8, None, 0),
+    TrainerData(545, "Jeremy", "Tubeline Bridge", "Biker", 3, None, False, False, 8, None, 0),
     TrainerData(546, "Shery", "Pinwheel Forest Outside", "Nurse", 1, None, False, False, 8, None, 0),
     TrainerData(547, "Susan", "The Riches' Villa", "The Riches", 2, None, False, False, 8, None, 0, logic_inc_rule=disabled),
     TrainerData(548, "Miles", "The Riches' Villa", "The Riches", 6, None, False, False, 8, None, 0, logic_inc_rule=disabled),
