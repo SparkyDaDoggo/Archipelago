@@ -26,9 +26,5 @@ def create(world: "PokemonBWWorld"):
             world.level_by_region[reg] = tp_data.level
 
     for reg, lvl in world.level_by_region.items():
-        r = world.regions[reg]
-        l = PokemonBWLocation(world.player, "[Lvl] " + reg, None, r)
-        item = PokemonBWItem(f"[Lvl] {lvl}", ItemClassification.progression, None, world.player)
-        l.place_locked_item(item)
-        l.show_in_spoiler = False
-        r.locations.append(l)
+        world.regions[reg].add_event("[Lvl] " + reg, location_type=PokemonBWLocation,
+                                     item_type=PokemonBWItem, show_in_spoiler=False)
