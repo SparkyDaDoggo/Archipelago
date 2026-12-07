@@ -129,9 +129,9 @@ table: list[TextData] = [
                                              "is toward you?"),
     TextData("RushLana", "story", 118, 0, 37, "I wouldn’t tell anyone I won the[NextLine]"
                                               "lottery, but there will be SIGNS"),
-    TextData("mikamikamii", "system", 43, 0, 11, "Are you a boy?[NextLine]"
+    TextData("mikamikamii", "system", 44, 0, 11, "Are you a boy?[NextLine]"
                                                  "Or a speedrunner?[End]"),
-    TextData("mikamikamii", "system", 43, 0, 13, "You're a speedrunner, right?[End]"),
+    TextData("mikamikamii", "system", 44, 0, 13, "You're a speedrunner, right?[End]"),
     TextData("BlastSlimey", "story", 11, 0, 26, "Your free trial has ended. Please[NextLine]"
                                                 "purchase the full version to continue."),
     TextData("BlastSlimey", "story", 11, 0, 27, "Your free trial has ended. Please[NextLine]"
