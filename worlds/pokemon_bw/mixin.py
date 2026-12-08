@@ -30,6 +30,11 @@ class EncounterMixin:
                 self.extend(0 for _ in range(key + 1 - len(self)))
             super().__setitem__(key, value)
 
+        def __getitem__(self, key: int) -> int:
+            if len(self) < key + 1:
+                return 0
+            return super().__getitem__(key)
+
     def __init__(self):
         self.lvl = [0] * 21
         self.wild: list[EncounterMixin.Forms] = [EncounterMixin.Forms(1) for _ in range(650)]

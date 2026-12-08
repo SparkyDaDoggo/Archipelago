@@ -14,7 +14,7 @@ from .data import RulesDict
 from .data.version.game import name as game_name
 from .plugins import Plugin
 from .options.groups import option_groups
-from .mixin import EncounterMixinData, PokemonBWMixin, collect, remove
+from .mixin import EncounterMixinData, PokemonBWMixin, collect_encounter, remove_encounter
 
 bizhawk_client.register_client()
 
@@ -313,16 +313,16 @@ class PokemonBWWorld(World):
         hint_data[self.player] = {}
         locations.extend_species_hints(self, hint_data)
 
-    def collect(self, state: CollectionState | locations.PokemonBWMixin, item: Item) -> bool:
+    def collect(self, state: CollectionState | PokemonBWMixin, item: Item) -> bool:
         change = super().collect(state, item)
         if change and item.name[0] == "[":
-            collect(self, state, item)
+            collect_encounter(self, state, item)
         return change
 
-    def remove(self, state: CollectionState | locations.PokemonBWMixin, item: Item) -> bool:
+    def remove(self, state: CollectionState | PokemonBWMixin, item: Item) -> bool:
         change = super().remove(state, item)
         if change and item.name[0] == "[":
-            remove(self, state, item)
+            remove_encounter(self, state, item)
         return change
 
     def pre_output(self):
@@ -366,12 +366,13 @@ class PokemonBWWorld(World):
     def write_spoiler(self, spoiler_handle: TextIO) -> None:
         from .generate import spoiler
 
+        write_extended = settings.get_settings()["pokemon_bw_settings"]["extended_spoiler"]
         spoiler.write_spoiler_encounter(self, spoiler_handle)
-        if settings.get_settings()["pokemon_bw_settings"]["extended_spoiler"]:
+        if write_extended:
             spoiler.write_spoiler_trainer(self, spoiler_handle)
             spoiler.write_spoiler_stats(self, spoiler_handle)
         spoiler.write_spoiler_evolutions(self, spoiler_handle)
-        if settings.get_settings()["pokemon_bw_settings"]["extended_spoiler"]:
+        if write_extended:
             spoiler.write_spoiler_levelup_movesets(self, spoiler_handle)
             spoiler.write_spoiler_tm_hm_compat(self, spoiler_handle)
             spoiler.write_spoiler_move_data(self, spoiler_handle)

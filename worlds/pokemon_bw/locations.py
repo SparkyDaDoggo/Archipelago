@@ -1,7 +1,6 @@
-from typing import TYPE_CHECKING, Self
+from typing import TYPE_CHECKING
 
-from BaseClasses import Location, Region, MultiWorld, CollectionState, Entrance, ItemClassification
-from worlds.AutoWorld import LogicMixin
+from BaseClasses import Location, Region, Entrance, ItemClassification
 from .data import TrainerData
 from .data.version.game import name as game_name
 
@@ -42,7 +41,7 @@ def get_location_lookup_table() -> dict[str, int]:
             **shinyformcountsanity.lookup(708000),
             **gendersanity.lookup(710000),
             **gendercountsanity.lookup(712000),
-            **shinygendersanity.lookup(714000),
+            **shinygendersanity.lookup(715000),
             **shinygendercountsanity.lookup(717000),
         }
     return ret
