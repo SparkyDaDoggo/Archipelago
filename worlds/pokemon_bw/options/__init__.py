@@ -316,10 +316,10 @@ class ModifyLevels(OptionCounter):  # Not ExtendedOptionCounter because too much
     either the name of the mode or the corresponding number:
     - **Multiply** or **0** - Multiply each level with the value being seen as
         a percentage, i.e. 100 means no modifying. Allowed values are in range
-        1 to 10000.
+        -10000 to 10000.
     - **Add** or **1** - Add the value directly to each level (with negative
         values being allowed), i.e. 0 means no modifying. Allowed values are in
-        range -99 to 99.
+        range -1000 to 1000.
     - **Power** or **2** - Raise each level to the power of the value (which is
         seen as a percentage), i.e. 100 means no modifying. Allowed values are
         in range 1 to 700.
@@ -341,7 +341,7 @@ class ModifyLevels(OptionCounter):  # Not ExtendedOptionCounter because too much
         "Trainer mode": 0,
         "Wild mode": 0,
     }
-    value: dict[str, int] | list[dict[str, int | str]]
+    value: dict[str, int] | list[dict[str, int | str | bool]]
 
     def __init__(self, data: typing.Any):
         if isinstance(data, dict):
@@ -383,6 +383,7 @@ class ModifyLevels(OptionCounter):  # Not ExtendedOptionCounter because too much
                 "type": "Trainer",
                 "mode": 0,
                 "value": 100,
+                "cap": True,
             }
             for entry in data:
                 if not isinstance(entry, dict):
@@ -401,8 +402,8 @@ class ModifyLevels(OptionCounter):  # Not ExtendedOptionCounter because too much
 
         errors = []
         mode_min_max: dict[int, tuple[int, int]] = {
-            0: (1, 10000),
-            1: (-99, 99),
+            0: (-10000, 10000),
+            1: (-1000, 1000),
             2: (1, 700),
         }
 
@@ -435,50 +436,27 @@ class ModifyLevels(OptionCounter):  # Not ExtendedOptionCounter because too much
             raise OptionError("\n".join(errors))
 
     @staticmethod
-    def is_modified(mode: int, value: int) -> bool:
-        return {0: 100, 1: 0, 2: 100}[mode] != value
+    def is_modified(mode: int, value: int, cap: bool) -> bool:
+        return cap or {0: 100, 1: 0, 2: 100}[mode] != value
 
     @staticmethod
     def cap(level: int):
         return max(min(level, 100), 1)
 
     @classmethod
-    def modify_trainer(cls, value: dict[str, int] | list[dict[str, int | str]], level) -> int:
-        if isinstance(value, dict):
-            return cls.modify(value["Trainer mode"], value["Trainer value"], level)
-        elif isinstance(value, list):
-            calc = level
-            for entry in value:
-                if entry["type"] == "Trainer":
-                    calc = cls.modify(entry["mode"], entry["value"], calc)
-            return calc
-        else:
-            raise OptionError(f"Cannot convert from non-dictionary, got {type(value)}")
-
-    @classmethod
-    def modify_wild(cls, value: dict[str, int] | list[dict[str, int | str]], level: int) -> int:
-        if isinstance(value, dict):
-            return cls.modify(value["Wild mode"], value["Wild value"], level)
-        elif isinstance(value, list):
-            calc = level
-            for entry in value:
-                if entry["type"] == "Wild":
-                    calc = cls.modify(entry["mode"], entry["value"], calc)
-            return calc
-        else:
-            raise OptionError(f"Cannot convert from non-dictionary, got {type(value)}")
-
-    @classmethod
-    def modify(cls, mode: int, value: int, level: int) -> int:
+    def modify(cls, mode: int, value: int, level: int, cap: bool) -> int:
         match mode:
             case 0:
-                return cls.cap((level * value) // 100)
+                ret = (level * value) // 100
             case 1:
-                return cls.cap(level + value)
+                ret = level + value
             case 2:
-                return cls.cap(int(level ** (value / 100)))
+                ret = int((level ** (value / 100)).real)
             case _:
                 raise Exception(f"Bad mode {mode} in Modify Levels option")
+        if cap:
+            ret = cls.cap(ret)
+        return ret
 
 
 class ModifyEncounterRates(Choice):
@@ -514,13 +492,16 @@ class ModifyEncounterRates(Choice):
     option_vanilla = 0
     option_try_normalized = 1
     option_try_normalized_alt = 2
-    # option_force_normalized_10 = 3
-    # option_force_normalized_5 = 4
+    # option_normalized_12 = 1
+    # option_normalized_12_alt = 2
+    # option_normalized_10 = 3
+    # option_normalized_5 = 4
     option_invasive = 10
     option_one_per_method = 11
     option_dexsanity_friendly = 12
     option_randomized_12 = 20
     # option_randomized_10 = 21
+    # option_randomized_5 = 22
     default = 0
 
     def __init__(self, value: int | dict):
@@ -758,7 +739,7 @@ class ModifyLogic(ToggleSet):
         basement of Wellspring Cave logically require TM70 Flash.
     - **Consider <feature X>** - Toggles whether <feature X> is considered in
         logic to get access to some pokemon species. The available features
-        are **evolutions**, **static pokemon**, **trades**, **form change**,
+        are **evolutions**, **static pokemon**, **form change**,
         and **trainers**. However, do note that trades are automatically
         excluded if evolutions are excluded and wild pokemon are not
         randomized. Also, evolutions are automatically excluded if evolutions
@@ -1016,15 +997,15 @@ class PokemonBWOptions(PerGameCommonOptions):
     modify_item_pool: ModifyItemPool
     modify_logic: ModifyLogic
     filler_items_blacklist: FillerItemsBlacklist
-
-    # Miscellaneous
     adjust_levels: AdjustLevels
     modify_levels: ModifyLevels
     modify_encounter_rates: ModifyEncounterRates
+    replace_evo_methods: ReplaceEvoMethods
+
+    # Miscellaneous
     exp_multiplier: ExpMultiplier
     all_pokemon_seen: AllPokemonSeen
     # add_fairy_type: AddFairyType
-    replace_evo_methods: ReplaceEvoMethods
     master_ball_seller: MasterBallSeller
     # deathlink: DeathLink  # Needs to be imported from base options
     # wonder_trade: WonderTrade
