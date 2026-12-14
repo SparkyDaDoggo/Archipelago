@@ -1,7 +1,5 @@
 from typing import TYPE_CHECKING
 
-from BaseClasses import LocationProgressType
-
 from ....locations import PokemonBWLocation
 
 if TYPE_CHECKING:
@@ -45,7 +43,6 @@ def create(world: "PokemonBWWorld", catchable_species_data: dict[str, "SpeciesEn
     def create_location(count: int) -> None:
         loc_name = f"Pokédex - Find {count} shiny Pokémon"
         l: PokemonBWLocation = PokemonBWLocation(world.player, loc_name, world.location_name_to_id[loc_name], r)
-        l.progress_type = LocationProgressType.DEFAULT
         l.access_rule = get_rule(min(count + option_value["Leniency"], maximum))
         r.locations.append(l)
 

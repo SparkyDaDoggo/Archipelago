@@ -1,7 +1,5 @@
 from typing import TYPE_CHECKING
 
-from BaseClasses import LocationProgressType
-
 from ....locations import PokemonBWLocation
 
 if TYPE_CHECKING:
@@ -28,7 +26,7 @@ def create(world: "PokemonBWWorld", catchable_species_data: dict[str, "SpeciesEn
 
     def create_location(loc_name: str, species_id: tuple[int, int]) -> None:
         l: PokemonBWLocation = PokemonBWLocation(world.player, loc_name, world.location_name_to_id[loc_name], r)
-        l.progress_type = LocationProgressType.DEFAULT
+        l.access_rule = lambda state: state.pokemon_bw_encounters[world.player].catch_form(*species_id)
         r.locations.append(l)
         shinyformsanity_ids.append(table[loc_name].flag_id)
 

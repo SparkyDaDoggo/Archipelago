@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING, Callable
 
-from BaseClasses import LocationProgressType, CollectionState
+from BaseClasses import CollectionState
 
 from ....locations import PokemonBWLocation
 
@@ -37,7 +37,6 @@ def create(world: "PokemonBWWorld", catchable_species_data: dict[str, "SpeciesEn
         data = location_table[loc_name]
         dexsanity_numbers.append(data.dex_number)
         l: PokemonBWLocation = PokemonBWLocation(world.player, loc_name, world.location_name_to_id[loc_name], r)
-        l.progress_type = LocationProgressType.DEFAULT
         l.access_rule = get_rule(data.dex_number)
         if data.ut_alias is not None:
             world.location_id_to_alias[world.location_name_to_id[loc_name]] = data.ut_alias
