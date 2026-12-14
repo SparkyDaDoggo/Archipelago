@@ -1,17 +1,34 @@
 # Important stuff
 
 for main branch:
-- progressive power modifier "resets" halfway through
+- tmhm hunt lady says hm01 is missing when it's any of tm 93-95
+- more npcs onto the aphone
+- battle girl on tubeline bridge disappears when black empoleons are there
+- dex syncing between clients playing the same slot
+- palex report of mesprit being caught but never put into datastorage for tracker
+- meloetta pirouette also sets form flag for aria form
+- encounter plando has conflicts with slots merging modifiers
+- wild rando copy slots should not take from head, but instead the head and any plando'd slot should write the species into the group
+- encounter plando multiple maps and methods at once to reduce boilerplate in yaml
 
 apworld
+- cheren on route 4 logic is missing gym defeat requirement
+- bianca in castelia gate logic is missing gym defeat requirement
+- cheren on route 5 logic is missing gym defeat requirement
+- cheren on route 10 logic is missing gym defeat requirement
+- cheren on TwMntn Entrance logic is missing gym defeat requirement
+- dreamyard plasma grunts logic is missing plasma fight event requirement, which itself is missing door-shuffle dependant fennel event
+- driftveil bianca item is missing the IF(shuffled_doors, ...)
+- rework sphere scaling
 - region connections rework
 - Expand plugins to client
 - Proper plugin options
 - import plugin packages and classes while the main apworld itself is getting imported
-- map data documentation
 - Proper patching cache, which is also provided to plugins
 - encounter logic rework using logicmixin
 - BW2 maps backport
+- improve patching system with caching
+- Make map-related names consistent across all parts of the apworld
 - Customize roadblocks and overworld
   - Enabling/Disabling all roadblocks
   - Extra cuttable trees
@@ -30,6 +47,7 @@ rom
 
 both
 - Decrease trainer eyesight
+- Trade pokémon randomization
 - Insert code into AP menu hook, that waits for a variable being set to a script id and execute that script id
   - keep executing while id in variable, the script itself needs to remove it
   - used for receiving items, deathlinks, traps

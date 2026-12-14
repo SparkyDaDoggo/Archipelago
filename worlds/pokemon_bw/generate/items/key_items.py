@@ -25,22 +25,20 @@ def generate_default(world: "PokemonBWWorld") -> list[PokemonBWItem]:
             for name, data in useless.items() if name not in world.options.filler_items_blacklist
         ]
 
-    data = special["Xtransceiver (Blue)"]
-    items.append(PokemonBWItem("Xtransceiver (Blue)", data.classification(world, "Xtransceiver (Blue)"), data.item_id, world.player))
+    specials = ["Xtransceiver (Blue)"]
     if opt.version == "black":
-        data = special["Light Stone"]
-        items.append(PokemonBWItem("Light Stone", data.classification(world, "Light Stone"), data.item_id, world.player))
+        specials.append("Light Stone")
     elif opt.version == "white":
-        data = special["Dark Stone"]
-        items.append(PokemonBWItem("Dark Stone", data.classification(world, "Dark Stone"), data.item_id, world.player))
+        specials.append("Dark Stone")
     else:
         if "Light Stone" in opt.start_inventory_from_pool:
-            stone = "Light Stone"
+            specials.append("Light Stone")
         elif "Dark Stone" in opt.start_inventory_from_pool:
-            stone = "Dark Stone"
+            specials.append("Dark Stone")
         else:
-            stone = world.random.choice(("Light Stone", "Dark Stone"))
-        data = special[stone]
-        items.append(PokemonBWItem(stone, data.classification(world, stone), data.item_id, world.player))
+            specials.append(world.random.choice(("Light Stone", "Dark Stone")))
+    for name in specials:
+        data = special[name]
+        items.append(PokemonBWItem(name, data.classification(world, name), data.item_id, world.player))
 
     return items

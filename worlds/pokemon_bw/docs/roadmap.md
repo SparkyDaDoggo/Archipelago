@@ -146,6 +146,7 @@ resulted in that not really being followed, so it was changed to "whatever I wan
 - Gendercountsanity
 - Shinygendersanity
 - Shinygendercountsanity
+- Trade pokémon randomization
 - Expand plugins to client
 - Proper plugin options
 - Decrease trainer eyesight
@@ -170,7 +171,6 @@ resulted in that not really being followed, so it was changed to "whatever I wan
 - Options:
   - Goals: Regional Pokédex, National Pokédex, Custom Pokédex
   - Trainersanity
-  - Trade pokémon randomization
   - Seen count checks modifier, e.g. Prof Juniper TM rewards
   - Fan club chairman levels checks modifier
   - Customize roadblocks and overworld
@@ -219,8 +219,10 @@ resulted in that not really being followed, so it was changed to "whatever I wan
     - Move names
     - TM/HM content
   - Trashsanity
+    - Option to randomly add trash cans at random places
   - MetLocationsanity
   - Visitsanity
+  - TMHMsanity
   - TMHMCountsanity
   - TVsanity
   - Fairy type
@@ -255,6 +257,7 @@ resulted in that not really being followed, so it was changed to "whatever I wan
   - Higher chance of encountering uncaught species
   - Multiple encounter rates tables
   - Rivals goal
+  - Trash hunt goal
   - Many QoL things that require assembly to make them toggleable
 - Offline singleplayer
   - i.e. generating a single world will produce a romhack playable without connecting to a server

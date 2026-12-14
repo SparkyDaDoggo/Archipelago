@@ -1,5 +1,5 @@
 from random import Random
-from typing import TYPE_CHECKING, Any, Iterable
+from typing import TYPE_CHECKING, Any, Iterable, Optional
 from collections import ChainMap
 
 from BaseClasses import Item
@@ -10,7 +10,7 @@ if TYPE_CHECKING:
     from . import PokemonBWWorld
     from .data import AnyItemData
 
-all_items_view: ChainMap[str, "AnyItemData"] | None = None
+all_items_view: Optional[ChainMap[str, "AnyItemData"]] = None
 
 
 class PokemonBWItem(Item):
@@ -18,22 +18,18 @@ class PokemonBWItem(Item):
 
 
 def generate_item(name: str, world: "PokemonBWWorld") -> PokemonBWItem:
+    # Item id from lookup table is used instead of id from data for safety purposes
+    return PokemonBWItem(name, all_items_view[name].classification(world, name), world.item_name_to_id[name], world.player)
+
+
+def get_item_lookup_table() -> dict[str, int]:
     global all_items_view
 
     if all_items_view is None:
         from .data.items import all_items_dict_view
         all_items_view = all_items_dict_view
 
-    data = all_items_view[name]
-    # Item id from lookup table is used instead of id from data for safety purposes
-    return PokemonBWItem(name, data.classification(world, name), world.item_name_to_id[name], world.player)
-
-
-def get_item_lookup_table() -> dict[str, int]:
-    from .data.items import all_items_dict_view
-
-    table = {name: data.item_id for name, data in all_items_dict_view.items()}
-    return table
+    return {name: data.item_id for name, data in all_items_view.items()}
 
 
 def get_main_item_pool(world: "PokemonBWWorld") -> list[PokemonBWItem]:

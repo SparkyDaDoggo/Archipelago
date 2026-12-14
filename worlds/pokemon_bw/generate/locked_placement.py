@@ -79,7 +79,8 @@ def place_badges_locked(world: "PokemonBWWorld", items: list[Item]) -> None:
 def place_tm_hm_locked(world: "PokemonBWWorld", items: list[Item]) -> None:
     from ..data.locations.ingame_items.special import tm_hm_ncps, gym_tms
     from ..data.locations import all_tm_locations
-    from ..data.items import tm_hm, all_tm_hm
+    from ..data.items import all_tm_hm
+    from ..data.pokemon.moves import tm_hm as tm_hm_data
 
     match world.options.shuffle_tm_hm.current_key:
         case "shuffle":
@@ -112,12 +113,12 @@ def place_tm_hm_locked(world: "PokemonBWWorld", items: list[Item]) -> None:
         case "hm_with_badge":
             tm_items = [
                 item for item in items
-                if item.name in tm_hm.tm and "TM70" not in item.name
+                if item.name[:4] in tm_hm_data and not tm_hm_data[item.name[:4]].is_HM
                 and item.name not in world.options.start_inventory_from_pool
             ]
             hm_items = [
                 item for item in items
-                if item.name in tm_hm.hm or "TM70" in item.name
+                if item.name[:4] in tm_hm_data and tm_hm_data[item.name[:4]].is_HM
                 and item.name not in world.options.start_inventory_from_pool
             ]
             for item in tm_items:
