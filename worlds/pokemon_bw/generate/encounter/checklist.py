@@ -46,7 +46,6 @@ def get_species_checklist(world: "PokemonBWWorld") -> SpeciesChecklist:
         shinyformsanity = world.options.shinyformsanity.value
         shinygendersanity = world.options.shinygendersanity.value
 
-
         if isinstance(dexsanity, list):
             for dex_num in dexsanity:
                 spec = world.species_entries_by_id[(dex_num, 0)]
@@ -99,6 +98,7 @@ def get_species_checklist(world: "PokemonBWWorld") -> SpeciesChecklist:
         # cannot use world.disallowed_all_seen since that will only be filled at a later point
         # for simplicity, let's just assume either all forms or none are included
         # and gendersanity picks equal male and female
+        # TODO did I forget to account for the countsanities?
         seen_amount = seensanity if isinstance(seensanity, int) else len(seensanity)
         form_amount = 16 if formsanity else 0
         gender_amount = (gendersanity if isinstance(gendersanity, int) else len(gendersanity)) // 2
@@ -221,7 +221,7 @@ def get_copy_checklist(world: "PokemonBWWorld") -> CopyChecklist | None:
                 copy_list.merge(f_slot, slot,
                                 rates_by_global_slot[f_slot.file_index[2]],
                                 rates_by_global_slot[slot.file_index[2]])
-    elif mods.is_area_1_to_1:
+    elif mods.is_area_1_to_1 or mods.is_dungeon_1_to_1 or mods.is_global_1_to_1:
         first_area: dict[tuple[str, tuple[int, int]], EncounterEntry] = {}
         for slot in world.wild_encounter.values():
             group = copy_list[slot.file_index]
