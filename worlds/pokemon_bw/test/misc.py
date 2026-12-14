@@ -79,7 +79,7 @@ class TestModifyLogicNone(PokemonBWTestBase):
     options = {"modify_logic": []}
 class TestModifyLogicAll(PokemonBWTestBase):
     options = {"modify_logic": ["Require Dowsing Machine", "Require flash", "Consider evolutions",
-                                "Consider static pokemon", "Consider trades", "Consider form change"]}
+                                "Consider static pokemon", "Consider form change"]}
 
 
 ###################################################

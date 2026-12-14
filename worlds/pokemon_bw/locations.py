@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING
 
-from BaseClasses import Location, Region, Entrance, ItemClassification
+from BaseClasses import Location, Region, Entrance
 from .data import TrainerData
 from .data.version.game import name as game_name
 
@@ -49,37 +49,16 @@ def get_location_lookup_table() -> dict[str, int]:
 
 def get_regions(world: "PokemonBWWorld") -> dict[str, Region]:
     from .data.locations import regions
-    from .data.locations.encounters import regions as encounter_regions
-
-    enc = {}
-    for name, data in encounter_regions.region_list.items():
-        if not data.seasons:
-            for m in data.methods:
-                r_name = f"{name} - {m}"
-                enc[r_name] = Region(r_name, world.player, world.multiworld)
-        else:
-            for m in data.spring_methods:
-                r_name = f"{name} (Spring) - {m}"
-                enc[r_name] = Region(r_name, world.player, world.multiworld)
-            for m in data.summer_methods:
-                r_name = f"{name} (Summer) - {m}"
-                enc[r_name] = Region(r_name, world.player, world.multiworld)
-            for m in data.autumn_methods:
-                r_name = f"{name} (Autumn) - {m}"
-                enc[r_name] = Region(r_name, world.player, world.multiworld)
-            for m in data.winter_methods:
-                r_name = f"{name} (Winter) - {m}"
-                enc[r_name] = Region(r_name, world.player, world.multiworld)
 
     return {
         name: Region(name, world.player, world.multiworld)
         for name in regions.region_list
-    } | enc
+    }
 
 
-def create_and_place_event_locations(world: "PokemonBWWorld") -> tuple[dict[str, "SpeciesEntry"], dict[str, "SpeciesEntry"]]:
+def create_and_place_event_locations(world: "PokemonBWWorld") -> tuple[dict[str, "SpeciesEntry"], dict[tuple[str, int], "SpeciesEntry"]]:
     """Returns a dict of species that are actually catchable in this world."""
-    from .generate.events import wild, static, evolutions, goal, species_tables, form_change, levels, story, trainers
+    from .generate.events import wild, static, evolutions, goal, species_tables, form_change, story, trainers
     from .items import PokemonBWItem
     from .data.items import all_tm_hm
     from .data.pokemon import moves
@@ -88,7 +67,7 @@ def create_and_place_event_locations(world: "PokemonBWWorld") -> tuple[dict[str,
     catchable_species_data: dict[str, "SpeciesEntry"] = wild.create(world) | static.create(world)
     evolutions.create(world, catchable_species_data)
     form_change.create(world, catchable_species_data)
-    seeable_species_data: dict[str, "SpeciesEntry"] = trainers.create(world)
+    seeable_species_data: dict[tuple[str, int], "SpeciesEntry"] = trainers.create(world)
 
     # some niche locations' data
     chosen = world.random.choice(tuple(a for a in catchable_species_data.items() if a[1].tm_hm_moves.tm_hm_moves))
@@ -104,32 +83,23 @@ def create_and_place_event_locations(world: "PokemonBWWorld") -> tuple[dict[str,
             break
 
     # other events
-    levels.create(world)
+    # levels.create(world)
     species_tables.populate(world, catchable_species_data)
     story.create(world)
     goal.create(world)
 
-    reg = world.regions["Castelia City Castelia Street East Building 1F"]
-    loc = PokemonBWLocation(world.player, "[Event] Get shown a Zorua", None, reg)
-    it = PokemonBWItem("[Seen] Zorua", ItemClassification.progression, None, world.player)
-    loc.place_locked_item(it)
-    loc.show_in_spoiler = False
-    reg.locations.append(loc)
-    seeable_species_data["Zorua"] = world.species_entries["Zorua"]
-
-    for reg in world.regions.values():
-        if not len(reg.locations):
-            l = PokemonBWLocation(world.player, reg.name + " (sphere)", None, reg)
-            item = PokemonBWItem("Nothing", ItemClassification.progression, None, world.player)
-            l.place_locked_item(item)
-            l.show_in_spoiler = False
-            reg.locations.append(l)
+    # for reg in world.regions.values():
+    #     if not len(reg.locations):
+    #         reg.add_event(
+    #             reg.name + " (sphere)", "Nothing",
+    #             location_type=PokemonBWLocation, item_type=PokemonBWItem, show_in_spoiler=False
+    #         )
 
     return catchable_species_data, seeable_species_data
 
 
 def create_and_place_locations(world: "PokemonBWWorld", catchable_species_data: dict[str, "SpeciesEntry"],
-                               seeable_species_data: dict[str, "SpeciesEntry"]) -> None:
+                               seeable_species_data: dict[tuple[str, int], "SpeciesEntry"]) -> None:
     from .generate.locations import overworld_items, hidden_items, other, badge_rewards, tm_hm
     from .generate.locations.sanity import (dexsanity, shinysanity, seensanity, shinycountsanity, seencountsanity,
                                             dexcountsanity, formsanity, formcountsanity, shinyformsanity,
@@ -158,41 +128,22 @@ def create_and_place_locations(world: "PokemonBWWorld", catchable_species_data: 
 
 
 def connect_regions(world: "PokemonBWWorld") -> None:
-    from .data.locations import region_connections as gameplay_connections, rules
-    from .data.locations.encounters import region_connections as encounter_connections
-    from .data import AndExtRules as AND
+    from .data.locations import region_connections as gameplay_connections
 
     for connection in gameplay_connections.connections:
         reg1 = world.regions[connection.region_1]
         reg2 = world.regions[connection.region_2]
         rule1 = world.rules_dict.get_or_add(connection.rule)
         rule2 = rule1 if connection.rule_2 is False else world.rules_dict.get_or_add(connection.rule_2)
-        name = None
+        name1 = name2 = None
         if connection.entrance_name:
-            name = connection.entrance_name.replace("##", connection.region_1).replace("#2#", connection.region_2)
-        reg1.connect(reg2, name, rule1)
+            entrance_names = connection.entrance_name if isinstance(connection.entrance_name, tuple) \
+                else (connection.entrance_name, ) * 2
+            name1 = f"{connection.region_1} [{entrance_names[0]}]"
+            name2 = f"{connection.region_2} [{entrance_names[1]}]"
+        reg1.connect(reg2, name1, rule1)
         if not connection.one_way:
-            reg2.connect(reg1, name + "[back]" if name else None, rule2)
-
-    by_season = {
-        "Spring": rules.can_set_spring,
-        "Summer": rules.can_set_summer,
-        "Autumn": rules.can_set_autumn,
-        "Winter": rules.can_set_winter,
-    }
-    for data in encounter_connections.connections:
-        current_rules = []
-        if "S" in data.entering_region[2]:
-            current_rules.append(rules.can_use_surf)
-        if "F" in data.entering_region[2]:
-            current_rules.append(rules.can_fish)
-        if "R" in data.entering_region[2]:
-            current_rules.append(rules.has_trio_badge)
-        if data.entering_region[1]:
-            current_rules.append(by_season[data.entering_region[1]])
-        reg = world.regions[data.build_name()]
-        for parent in data.exiting_regions:
-            world.regions[parent].connect(reg, rule=world.rules_dict.get_or_add(AND(*current_rules)))
+            reg2.connect(reg1, name2, rule2)
 
     distances: dict[str, int] = {}
     current_regions = [world.regions["Menu"]]
@@ -212,11 +163,10 @@ def connect_regions(world: "PokemonBWWorld") -> None:
     world.max_distance = current_distance - 1
 
 
-def cleanup_regions(regions: dict[str, Region]) -> None:
-    # Mainly intended wild encounter regions that aren't connected because of vanilla seasons
+def cleanup_regions(regions: dict[str, Region]):
     to_remove = []
     for name, region in regions.items():
-        if len(region.entrances) == 0 and region.name != "Menu":
+        if not region.entrances and region.name != "Menu":
             to_remove.append(name)
     for name in to_remove:
         regions.pop(name)
@@ -268,15 +218,15 @@ def extend_species_hints(world: "PokemonBWWorld", hint_data: dict[int, dict[int,
             places_for_location[dex][0].add(catching_place)
 
     # Trade encounter
-    if logic_mods.is_consider_trades and (logic_mods.is_consider_static or
-                                          world.options.randomize_wild_pokemon.is_randomize):
-        for trade_slot, entry in world.trade_encounter.items():
-            catching_place = trade_slot[:trade_slot.rindex('Encounter')]
-            dex = entry.species_id[0]
-            wanted_dex = entry.wanted_dex_number
-            if dex not in places_for_location:
-                places_for_location[dex] = set(), [], [], StrVar(), StrVar(), set()
-            places_for_location[dex][1].append((catching_place, wanted_dex))
+    # if logic_mods.is_consider_trades and (logic_mods.is_consider_static or
+    #                                       world.options.randomize_wild_pokemon.is_randomize):
+    #     for trade_slot, entry in world.trade_encounter.items():
+    #         catching_place = trade_slot[:trade_slot.rindex('Encounter')]
+    #         dex = entry.species_id[0]
+    #         wanted_dex = entry.wanted_dex_number
+    #         if dex not in places_for_location:
+    #             places_for_location[dex] = set(), [], [], StrVar(), StrVar(), set()
+    #         places_for_location[dex][1].append((catching_place, wanted_dex))
 
     # Evolutions
     if logic_mods.is_consider_evos and not world.options.randomize_evolutions.is_every_level:

@@ -796,6 +796,8 @@ unique_forms: tuple[str, ...] = (
     "Sawsbuck (Spring)", "Sawsbuck (Summer)", "Sawsbuck (Autumn)", "Sawsbuck (Winter)",
     "Meloetta (Aria)", "Meloetta (Pirouette)",
 )
+unique_forms_ids: tuple[tuple[int, int], ...] = tuple((by_name[spec].dex_number, by_name[spec].form)
+                                                      for spec in (form_alias.get(s, s) for s in unique_forms))
 
 _found_base = [False] * 650
 by_id: dict[tuple[int, int], str] = {}

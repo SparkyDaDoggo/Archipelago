@@ -11,8 +11,9 @@ if not TYPE_CHECKING:
 else:
     from .. import PokemonBWWorld
     from ..generate import SpeciesEntry
-    AccessRule: type = Callable[[CollectionState], bool]
-    ExtendedRule: type = Callable[[CollectionState, PokemonBWWorld], bool]
+    from ..mixin import PokemonBWMixin
+    AccessRule: type = Callable[[CollectionState | PokemonBWMixin], bool]
+    ExtendedRule: type = Callable[[CollectionState | PokemonBWMixin, PokemonBWWorld], bool]
     ClassificationMethod: type = Callable[[PokemonBWWorld, str], ItemClassification]
     ProgressTypeMethod: type = Callable[[PokemonBWWorld], LocationProgressType]
     InclusionRule: type = Callable[[PokemonBWWorld], bool]
@@ -185,6 +186,7 @@ class TrainerData(NamedTuple):
     name: str
     region: str
     trainer_class: str
+    gender: int
     pokemon_count: int
     items: tuple[str | None, str | None, str | None, str | None] | None  # Will be filled in the future
     held_items: bool
@@ -252,6 +254,7 @@ class RegionConnectionData(NamedTuple):
     rule_2: ExtendedRule | ExtRulesTuple | None | Literal[False] = False  # for r2->r1 connection, False means copy the rules above
     one_way: bool = False  # r1->r2 only
     fixed: bool = False  # flag for warp/elevator connections that should not be shuffled
+    allow_distance_calc: bool = True
 
 
 class NewRegionConnectionData(NamedTuple):
@@ -291,6 +294,13 @@ class NewRegionConnectionData(NamedTuple):
     fixed: bool = False  # flag for warp/elevator connections that should not be shuffled
 
 
+class EncounterMethodData(NamedTuple):
+    file: int
+    season: int
+    offset: int
+    region: str
+
+
 class EncounterRegionData(NamedTuple):
     file: int
     seasons: bool
@@ -299,15 +309,6 @@ class EncounterRegionData(NamedTuple):
     summer_methods: tuple[str, ...] = ()
     autumn_methods: tuple[str, ...] = ()
     winter_methods: tuple[str, ...] = ()
-
-
-class EncounterRegionConnectionData(NamedTuple):
-    entering_region: tuple[str, str, str]
-    exiting_regions: tuple[str, ...]
-
-    def build_name(self) -> str:
-        season = '' if not self.entering_region[1] else f" ({self.entering_region[1]})"
-        return f"{self.entering_region[0]}{season} - {self.entering_region[2]}"
 
 
 class EventData(NamedTuple):

@@ -11,6 +11,7 @@ if TYPE_CHECKING:
 
 def write_patch(bw_patch_instance: "PokemonBWPatch", opened_zipfile: zipfile.ZipFile) -> None:
     from ...generate.encounter.levels import adjust_wild
+    from ...data.locations.encounters.regions import region_list as encounter_regions
 
     # regarding sphere scaling
     mods = bw_patch_instance.world.options.adjust_levels
@@ -22,36 +23,35 @@ def write_patch(bw_patch_instance: "PokemonBWPatch", opened_zipfile: zipfile.Zip
         100 if mods.is_tolerance_100 else -1,
     ))
     tolerance = 20 if tolerance == -1 else tolerance
-    all_distances = bw_patch_instance.world.__class__.distances_by_sphere
-    first_level: dict[str, tuple[int, int]] = {}
-    assert bw_patch_instance.world.player in all_distances, \
-        f"Sphere distances for player {bw_patch_instance.world.player} missing"
-    distances = all_distances[bw_patch_instance.world.player]
-    max_distance = bw_patch_instance.world.__class__.max_distance_by_sphere
+
+    method_spheres = bw_patch_instance.world.method_spheres
+    max_sphere = bw_patch_instance.world.max_sphere
+    first_level: list[dict[str, tuple[int, int]]] = [{} for _ in range(max_sphere + 1)]
 
     # regarding modify levels
     mod_value = bw_patch_instance.world.options.modify_levels.value
     if isinstance(mod_value, dict):
-        calcs = [{"type": "Wild", "mode": mod_value["Wild mode"], "value": mod_value["Wild value"]},
-                 {"type": "Trainer", "mode": mod_value["Trainer mode"], "value": mod_value["Trainer value"]}]
+        calcs = [{"type": "Wild", "mode": mod_value["Wild mode"], "value": mod_value["Wild value"], "cap": False},
+                 {"type": "Trainer", "mode": mod_value["Trainer mode"], "value": mod_value["Trainer value"], "cap": False}]
     else:
-        calcs: list[dict[str, int | str]] = mod_value
-    calcs = [calc for calc in calcs if ModifyLevels.is_modified(calc["mode"], calc["value"])]
+        calcs: list[dict[str, int | str | bool]] = mod_value
+    calcs = [calc for calc in calcs if ModifyLevels.is_modified(calc["mode"], calc["value"], calc["cap"])]
     wild_calcs = tuple(calc for calc in calcs if calc["type"] == "Wild")
 
     slots: list[list[bytearray]] = [
         [bytearray(56*4), bytearray(56*4), bytearray(56*4), bytearray(56*4)]
-        for _ in range(112)
+        for _ in range(len(encounter_regions))
     ]
 
     for file, slot in bw_patch_instance.world.wild_encounter.items():
         if adjust_sphere:
-            new_levels = adjust_wild(slot, distances, first_level, max_distance)
+            sphere = method_spheres[file[0]][file[1]][slot.encounter_region[2]]
+            new_levels = adjust_wild(slot, sphere, first_level[sphere], max_sphere)
             for calc in wild_calcs:
-                new_levels = (ModifyLevels.modify(calc["mode"], calc["value"], new_levels[0]),
-                              ModifyLevels.modify(calc["mode"], calc["value"], new_levels[1]))
-            new_levels = (max(new_levels[0], slot.min_level * (100 - tolerance) // 100, 1),
-                          max(new_levels[1], slot.max_level * (100 - tolerance) // 100, 1))
+                new_levels = (ModifyLevels.modify(calc["mode"], calc["value"], new_levels[0], calc["cap"]),
+                              ModifyLevels.modify(calc["mode"], calc["value"], new_levels[1], calc["cap"]))
+            new_levels = (ModifyLevels.cap(slot.min_level + (new_levels[0] - slot.min_level) * tolerance // 100),
+                          ModifyLevels.cap(slot.max_level + (new_levels[1] - slot.max_level) * tolerance // 100))
         else:
             new_levels = slot.min_level, slot.max_level
         if (slot.min_level, slot.max_level) != new_levels:

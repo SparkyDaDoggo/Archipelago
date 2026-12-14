@@ -17,7 +17,7 @@ def lookup(domain: int) -> dict[str, int]:
 
 
 def create(world: "PokemonBWWorld", catchable_species_data: dict[str, "SpeciesEntry"],
-           seeable_species_data: dict[str, "SpeciesEntry"]) -> None:
+           seeable_species_data: dict[tuple[str, int], "SpeciesEntry"]) -> None:
     from ....data.locations.sanity.formsanity import table
     from ....data.pokemon.species import form_alias, forms_by_dex
 
@@ -29,22 +29,23 @@ def create(world: "PokemonBWWorld", catchable_species_data: dict[str, "SpeciesEn
     full_formsanity_pokemon: list[int] = []
     poke_forms_counts: dict[int, int] = {}
 
-    def create_location(loc_name: str, spec: str) -> None:
+    def create_location(loc_name: str) -> None:
         loc_data = table[loc_name]
         l: PokemonBWLocation = PokemonBWLocation(world.player, loc_name, world.location_name_to_id[loc_name], r)
         l.progress_type = LocationProgressType.DEFAULT
-        l.access_rule = lambda state: state.has_any((spec, "[Seen] " + spec), world.player)
+        l.access_rule = lambda state: state.pokemon_bw_encounters[world.player].see_form(*loc_data.species_id)
         r.locations.append(l)
         formsanity_ids.append(loc_data.flag_id)
         poke_forms_counts[loc_data.species_id[0]] = poke_forms_counts.get(loc_data.species_id[0], 0) + 1
 
     if isinstance(world.options.formsanity.value, list):
+        all_seeable = {spec_name for spec_name, _ in seeable_species_data}  # Only for lookup!
         for form_name in world.options.formsanity.value:
             spec_name = form_alias.get(form_name, form_name)
-            if spec_name in seeable_species_data or spec_name in catchable_species_data:
+            if spec_name in all_seeable or spec_name in catchable_species_data:
                 a_an = "an" if form_name[0] in "AEIOU" else "a"
                 name = f"Pokédex - See {a_an} {form_name}"
-                create_location(name, spec_name)
+                create_location(name)
     else:
         seeable_forms: list[tuple[int, int]] = []
         for data in seeable_species_data.values():
@@ -58,7 +59,7 @@ def create(world: "PokemonBWWorld", catchable_species_data: dict[str, "SpeciesEn
         count = min(world.options.formsanity.value, len(possible))
         for _ in range(count):
             chosen = possible.pop()
-            create_location(chosen[0], world.species_entries_by_id[chosen[1].species_id].species_name)
+            create_location(chosen[0])
 
     for dex, count in poke_forms_counts.items():
         if count >= len(forms_by_dex[dex]):

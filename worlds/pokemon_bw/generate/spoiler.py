@@ -7,12 +7,12 @@ if TYPE_CHECKING:
 
 
 def write_spoiler_encounter(world: "PokemonBWWorld", spoiler_handle: TextIO) -> None:
-    from ..data.locations.encounters.region_connections import connections
+    from ..data.locations.encounters.methods import methods_table
     from ..data.pokemon.pokedex import by_number
 
     if world.options.randomize_wild_pokemon.is_randomize or world.options.encounter_plando:
 
-        methods: dict[tuple[str, str, str], list[str]] = {con.entering_region: [] for con in connections}
+        methods: dict[tuple[str, str, str], list[str]] = {m: [] for m in methods_table}
         for data in world.wild_encounter.values():
             methods[data.encounter_region].append(world.species_entries_by_id[data.species_id].species_name)
 
@@ -28,7 +28,7 @@ def write_spoiler_encounter(world: "PokemonBWWorld", spoiler_handle: TextIO) -> 
             spoiler_handle.write(name+": "+world.species_entries_by_id[data.species_id].species_name+"\n")
         for name, data in world.trade_encounter.items():
             spoiler_handle.write(name + ": " + world.species_entries_by_id[data.species_id].species_name +
-                                 " for " + by_number[data.wanted_dex_number] + "\n")
+                                 " for " + by_number[data.wanted_dex_number] + " (not considered in logic)\n")
 
 
 def write_spoiler_trainer(world: "PokemonBWWorld", spoiler_handle: TextIO) -> None:

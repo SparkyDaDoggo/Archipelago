@@ -42,7 +42,7 @@ def create(world: "PokemonBWWorld", catchable_species_data: dict[str, "SpeciesEn
     def get_rule(x: int) -> "AccessRule":
         x = min(x, 72)
         if (build_form_caught_rule, x) not in world.rules_dict:
-            world.rules_dict[build_form_caught_rule, x] = build_form_caught_rule(x, world, all_forms)
+            world.rules_dict[build_form_caught_rule, x] = build_form_caught_rule(x, world)
         return world.rules_dict[build_form_caught_rule, x]
 
     def create_location(count: int) -> None:

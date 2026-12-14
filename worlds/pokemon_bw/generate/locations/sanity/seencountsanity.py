@@ -17,7 +17,8 @@ def lookup(domain: int) -> dict[str, int]:
     return {name: number + domain for name, number in seencountsanity.items()}
 
 
-def create(world: "PokemonBWWorld", catchable_species_data: dict[str, "SpeciesEntry"], seeable_species_data: dict[str, "SpeciesEntry"]) -> None:
+def create(world: "PokemonBWWorld", catchable_species_data: dict[str, "SpeciesEntry"],
+           seeable_species_data: dict[tuple[str, int], "SpeciesEntry"]) -> None:
     from ....data.locations.rules import build_seen_rule
 
     if not world.options.seencountsanity["Maximum"]:

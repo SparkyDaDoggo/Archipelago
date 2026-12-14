@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING
 
-from BaseClasses import ItemClassification, Region
+from BaseClasses import Region
 from ...data import AccessRule
 from .. import SpeciesEntry, EvolutionsEntry
 
@@ -73,13 +73,10 @@ def create(world: "PokemonBWWorld", catchable_species_data: dict[str, "SpeciesEn
             current_evospec = current_evodata.species.by_form(current_base_data.form)
             current_evoname = current_evospec.species_name
             # Creating event
-            location_name = f"Evolving {current_base_data.species_name} #{current_evoid[1]+1}"
-            location = PokemonBWLocation(world.player, location_name, None, region)
-            item = PokemonBWItem(current_evoname, ItemClassification.progression, None, world.player)
-            location.place_locked_item(item)
-            location.show_in_spoiler = False
-            location.access_rule = get_rule(current_evodata, current_base_data)
-            region.locations.append(location)
+            location_name = f"[Evolution] {current_base_data.species_name} #{current_evoid[1]+1}"
+            item_name = f"[Species] {current_evospec.dex_number} {current_evospec.form}"
+            region.add_event(location_name, item_name, get_rule(current_evodata, current_base_data),
+                             PokemonBWLocation, PokemonBWItem, False)
             # Add the evolution to catchable
             catchable_species_data[current_evoname] = current_evospec
             # Add evo's evodatas to noted and next evodatas

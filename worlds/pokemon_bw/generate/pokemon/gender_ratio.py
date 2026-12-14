@@ -6,6 +6,7 @@ if TYPE_CHECKING:
 
 
 # TODO prevent species with gender-dependent evos or gendersanity locations from getting ratios > 239 or < 15
+# TODO ratio 1 is forbidden because of calculation errors in trainer pokémon gender calculation
 
 
 def set_value(data: SpeciesEntry, ratio: int):

@@ -9,7 +9,7 @@ from Options import Option
 from worlds.AutoWorld import World, WebWorld
 from . import items, locations, options, bizhawk_client, rom, groups, tracker
 from .generate import EncounterEntry, StaticEncounterEntry, TradeEncounterEntry, TrainerPokemonEntry, SpeciesEntry, \
-    MoveEntry
+    MoveEntry, CounterList
 from .data import RulesDict
 from .data.version.game import name as game_name
 from .plugins import Plugin
@@ -174,15 +174,15 @@ class PokemonBWWorld(World):
             raise Exception(f"Archipelago version too old for Pokémon BW "
                             f"(requires minimum {ap_minimum()}, found {version_tuple}")
 
-        self.strength_species: set[str] = set()
-        self.cut_species: set[str] = set()
-        self.fly_species: set[str] = set()
-        self.surf_species: set[str] = set()
-        self.dive_species: set[str] = set()
-        self.waterfall_species: set[str] = set()
-        self.flash_species: set[str] = set()
-        self.fighting_type_species: set[str] = set()  # Needed for challenge rock outside of pinwheel forest
-        self.studio_castelia_type_species: set[str] = set()
+        self.strength_species: set[tuple[int, int]] = set()
+        self.cut_species: set[tuple[int, int]] = set()
+        self.fly_species: set[tuple[int, int]] = set()
+        self.surf_species: set[tuple[int, int]] = set()
+        self.dive_species: set[tuple[int, int]] = set()
+        self.waterfall_species: set[tuple[int, int]] = set()
+        self.flash_species: set[tuple[int, int]] = set()
+        self.fighting_type_species: set[tuple[int, int]] = set()  # Needed for challenge rock outside of pinwheel forest
+        self.studio_castelia_type_species: set[tuple[int, int]] = set()
         self.to_be_filled_locations: int = 0
         self.seed: int = 0
         self.to_be_locked_items: dict[str, list[items.PokemonBWItem] | dict[str, items.PokemonBWItem]] = {}
@@ -208,7 +208,7 @@ class PokemonBWWorld(World):
         self.species_entries: dict[str, SpeciesEntry] | None = None
         self.species_entries_by_id: dict[tuple[int, int], SpeciesEntry] | None = None
         self.plugins: list[Plugin] | None = None
-        self.other_locations_species: str | None = None
+        self.other_locations_species: tuple[int, int] | None = None
         self.studio_castelia_type: str | None = None
         self.driftveil_random_tm: str | None = None
         self.driftveil_random_move_id: int = 0
@@ -216,7 +216,10 @@ class PokemonBWWorld(World):
         self.type_chart: dict[tuple[str, str], int] | None = None
         self.catchable_species_data: dict[str, SpeciesEntry] | None = None
         self.starting_season: str = "Spring"
-        self.regions_mixin: dict[str, EncounterMixinData] = {}
+        self.mixin_data: dict[str, EncounterMixinData] = {}
+        self.trainer_spheres: CounterList[int] = CounterList()
+        self.method_spheres: list[tuple[dict[str, int], ...]] = []
+        self.max_sphere = 1
 
         self.ut_active: bool = False
         self.location_id_to_alias: dict[int, str] = {}
@@ -314,31 +317,48 @@ class PokemonBWWorld(World):
         locations.extend_species_hints(self, hint_data)
 
     def collect(self, state: CollectionState | PokemonBWMixin, item: Item) -> bool:
-        change = super().collect(state, item)
-        if change and item.name[0] == "[":
-            collect_encounter(self, state, item)
-        return change
+        if item.name[0] == "[" and collect_encounter(self, state, item):
+            return True
+        return super().collect(state, item)
 
     def remove(self, state: CollectionState | PokemonBWMixin, item: Item) -> bool:
-        change = super().remove(state, item)
-        if change and item.name[0] == "[":
-            remove_encounter(self, state, item)
-        return change
+        if item.name[0] == "[" and remove_encounter(self, state, item):
+            return True
+        return super().remove(state, item)
 
-    def pre_output(self):
-        distances = PokemonBWWorld.distances_by_sphere  # already initialized on class definition
-        for player in self.multiworld.get_game_players(self.game):
-            distances[player] = {}
-        dist = 0
-        for sphere in self.multiworld.get_spheres():
+    @classmethod
+    def stage_pre_output(cls, multiworld: MultiWorld):
+        from .data.locations.encounters.regions import region_list
+
+        bw_worlds: tuple[PokemonBWWorld, ...] = multiworld.get_game_worlds(game_name)
+        for world in bw_worlds:
+            world.method_spheres.extend(() for _ in range(len(region_list)))
+            for name, erdata in region_list.items():
+                world.method_spheres[erdata.file] = ({m: 0 for m in erdata.methods}, ) if not erdata.seasons else (
+                    {m: 0 for m in erdata.spring_methods},
+                    {m: 0 for m in erdata.summer_methods},
+                    {m: 0 for m in erdata.autumn_methods},
+                    {m: 0 for m in erdata.winter_methods},
+                )
+        by_player = {world.player: world for world in bw_worlds}
+        current_dist = {world.player: 0 for world in bw_worlds}
+        for sphere in multiworld.get_spheres():
+            has_any = {world.player: False for world in bw_worlds}
             for loc in sphere:
-                if loc.player not in distances:
+                if loc.player not in has_any or not loc.item or loc.item.player not in has_any:
                     continue
-                reg = loc.parent_region
-                if reg and reg.name not in distances[loc.player]:
-                    distances[loc.player][reg.name] = dist
-            dist += 1
-        PokemonBWWorld.max_distance_by_sphere = dist - 1
+                has_any[loc.player] = True
+                if not loc.item.name.startswith("[Mixin]"):
+                    continue
+                mdata = by_player[loc.player].mixin_data[loc.item.name[8:]]
+                for file, season, m in mdata.methods:
+                    by_player[loc.player].method_spheres[file][season][m] = current_dist[loc.player]
+                for t_id in mdata.trainer_ids:
+                    by_player[loc.player].trainer_spheres[t_id] = current_dist[loc.player]
+            for player in has_any:
+                current_dist[player] += has_any[player]
+        for world in bw_worlds:
+            world.max_sphere = current_dist[world.player]
 
     def generate_output(self, output_directory: str) -> None:
         if self.options.version == "black":

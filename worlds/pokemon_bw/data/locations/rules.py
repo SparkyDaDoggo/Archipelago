@@ -3,47 +3,48 @@ from typing import TYPE_CHECKING
 from BaseClasses import CollectionState
 from .. import ExtendedRule, InclusionRule, AccessRule
 from ..items import tm_hm
+from ..pokemon.species import unique_forms_ids
 
 if TYPE_CHECKING:
-    from ... import PokemonBWWorld
+    from ... import PokemonBWWorld, PokemonBWMixin
 
 # Item requirements
 
 can_use_strength: ExtendedRule = lambda state, world: (
     state.has("HM04 Strength", world.player)
-    and state.has_any(world.strength_species, world.player)
+    and state.pokemon_bw_encounters[world.player].catch_any(*world.strength_species)
 )
 
 can_use_surf: ExtendedRule = lambda state, world: (
     state.has("HM03 Surf", world.player)
-    and state.has_any(world.surf_species, world.player)
+    and state.pokemon_bw_encounters[world.player].catch_any(*world.surf_species)
 )
 
 can_use_cut: ExtendedRule = lambda state, world: (
     state.has("HM01 Cut", world.player)
-    and state.has_any(world.cut_species, world.player)
+    and state.pokemon_bw_encounters[world.player].catch_any(*world.cut_species)
 )
 
 can_use_waterfall: ExtendedRule = lambda state, world: (
     can_use_surf(state, world)
     and state.has("HM05 Waterfall", world.player)
-    and state.has_any(world.waterfall_species, world.player)
+    and state.pokemon_bw_encounters[world.player].catch_any(*world.waterfall_species)
 )
 
 can_use_dive: ExtendedRule = lambda state, world: (
     can_use_surf(state, world)
     and state.has("HM06 Dive", world.player)
-    and state.has_any(world.dive_species, world.player)
+    and state.pokemon_bw_encounters[world.player].catch_any(*world.dive_species)
 )
 
 can_use_flash: ExtendedRule = lambda state, world: (
     state.has("TM70 Flash", world.player)
-    and state.has_any(world.flash_species, world.player)
+    and state.pokemon_bw_encounters[world.player].catch_any(*world.flash_species)
 )
 
 can_use_fly: ExtendedRule = lambda state, world: (
     state.has("HM02 Fly", world.player)
-    and state.has_any(world.fly_species, world.player)
+    and state.pokemon_bw_encounters[world.player].catch_any(*world.fly_species)
 )
 
 can_fish: ExtendedRule = lambda state, world: state.has("Super Rod", world.player)
@@ -229,16 +230,11 @@ has_access_chasm_evo_items: ExtendedRule = lambda state, world: state.has("[Even
 
 
 def build_caught_rule(x: int, world: "PokemonBWWorld") -> AccessRule:
-    def r(state: CollectionState) -> bool:
+    def r(state: CollectionState | "PokemonBWMixin") -> bool:
         found: int = 0
-        prog_items = state.prog_items[world.player]
-        for data in world.species_entries.values():
-            if data.form:
-                continue
-            for form in data.all_forms:
-                if form and prog_items[form.species_name]:
-                    found += 1
-                    break
+        catchable = state.pokemon_bw_encounters[world.player].wild
+        for forms in catchable:
+            found += any(forms)
             if found >= x:
                 return True
         return False
@@ -246,15 +242,17 @@ def build_caught_rule(x: int, world: "PokemonBWWorld") -> AccessRule:
     return r
 
 
-def build_form_caught_rule(x: int, world: "PokemonBWWorld", all_forms: tuple[str, ...]) -> AccessRule:
-    def r(state: CollectionState) -> bool:
+def build_form_caught_rule(x: int, world: "PokemonBWWorld") -> AccessRule:
+    def r(state: CollectionState | "PokemonBWMixin") -> bool:
+        if not x:
+            return True
         found: int = 0
-        prog_items = state.prog_items[world.player]
-        for form in all_forms:
-            if form and prog_items[form]:
+        catchable = state.pokemon_bw_encounters[world.player].wild
+        for dex, form in unique_forms_ids:
+            if catchable[dex][form]:
                 found += 1
-            if found >= x:
-                return True
+                if found >= x:
+                    return True
         return False
 
     return r
@@ -263,21 +261,17 @@ def build_form_caught_rule(x: int, world: "PokemonBWWorld", all_forms: tuple[str
 def build_seen_ext_rule(x: int) -> ExtendedRule:
     """This is used by NPC locations, which do need to check for All Pokémon Seen"""
 
-    def r(state: CollectionState, world: "PokemonBWWorld") -> bool:
+    def r(state: CollectionState | "PokemonBWMixin", world: "PokemonBWWorld") -> bool:
         auto_seen = (649 - len(world.disallowed_all_seen)) if world.options.all_pokemon_seen else 0
         if auto_seen >= x:
             return True
         found: int = auto_seen
-        prog_items = state.prog_items[world.player]
-        for data in world.species_entries.values():
-            if data.form:
-                continue
-            for form in data.all_forms:
-                if form and (prog_items[form.species_name] or prog_items["[Seen] " + form.species_name]):
-                    found += 1
-                    break
-            if found >= x:
-                return True
+        mixin = state.pokemon_bw_encounters[world.player]
+        for dex in range(1, 650):
+            if mixin.see(dex):
+                found += 1
+                if found >= x:
+                    return True
         return False
 
     return r
@@ -286,18 +280,38 @@ def build_seen_ext_rule(x: int) -> ExtendedRule:
 def build_seen_rule(x: int, world: "PokemonBWWorld") -> AccessRule:
     """This is only used by count sanities and thereby doesn't need to check for All Pokémon Seen"""
 
-    def r(state: CollectionState) -> bool:
+    def r(state: CollectionState | "PokemonBWMixin") -> bool:
+        if not x:
+            return True
         found: int = 0
-        prog_items = state.prog_items[world.player]
-        for data in world.species_entries.values():
-            if data.form:
-                continue
-            for form in data.all_forms:
-                if form and (prog_items[form.species_name] or prog_items["[Seen] " + form.species_name]):
-                    found += 1
-                    break
-            if found >= x:
-                return True
+        mixin = state.pokemon_bw_encounters[world.player]
+        for dex in range(1, 650):
+            if mixin.see(dex):
+                found += 1
+                if found >= x:
+                    return True
+        return False
+
+    return r
+
+
+def build_gender_seen_rule(x: int, gender: int, world: "PokemonBWWorld") -> AccessRule:
+    """This is only used by count sanities and thereby doesn't need to check for All Pokémon Seen"""
+
+    def r(state: CollectionState | "PokemonBWMixin") -> bool:
+        if not x:
+            return True
+        found: int = 0
+        mixin = state.pokemon_bw_encounters[world.player]
+        for dex in range(1, 650):
+            if gender in (0, 2) and mixin.see_gender(dex, 0):
+                found += 1
+                if found >= x:
+                    return True
+            if gender in (1, 2) and mixin.see_gender(dex, 1):
+                found += 1
+                if found >= x:
+                    return True
         return False
 
     return r
@@ -306,25 +320,33 @@ def build_seen_rule(x: int, world: "PokemonBWWorld") -> AccessRule:
 def build_form_seen_rule(x: int, world: "PokemonBWWorld", all_forms: tuple[str, ...]) -> AccessRule | None:
     """This is only used by count sanities and thereby doesn't need to check for All Pokémon Seen"""
 
-    def r(state: CollectionState) -> bool:
+    def r(state: CollectionState | "PokemonBWMixin") -> bool:
+        if not x:
+            return True
         found: int = 0
-        prog_items = state.prog_items[world.player]
-        for f in all_forms:
-            if prog_items[f] or prog_items["[Seen] " + f]:
+        mixin = state.pokemon_bw_encounters[world.player]
+        for dex, form in unique_forms_ids:
+            if mixin.see_form(dex, form):
                 found += 1
-            if found >= x:
-                return True
+                if found >= x:
+                    return True
         return False
 
     return r
 
 
-has_forces_of_nature: ExtendedRule = lambda state, world: state.has_all(("Thundurus", "Tornadus"), world.player)
-has_celebi: ExtendedRule = lambda state, world: state.has("Celebi", world.player)
-has_legendary_beasts: ExtendedRule = lambda state, world: state.has_all(("Entei", "Raikou", "Suicune"), world.player)
-has_genesect: ExtendedRule = lambda state, world: state.has("Genesect", world.player)
-has_shaymin: ExtendedRule = lambda state, world: state.has("Shaymin", world.player)
-has_other_locations_species: ExtendedRule = lambda state, world: state.has(world.other_locations_species, world.player)
+has_forces_of_nature: ExtendedRule = lambda state, world: (
+    state.pokemon_bw_encounters[world.player].catch_all((641, 0), (642, 0))
+)
+has_celebi: ExtendedRule = lambda state, world: state.pokemon_bw_encounters[world.player].catch_form(251, 0)
+has_legendary_beasts: ExtendedRule = lambda state, world: (
+    state.pokemon_bw_encounters[world.player].catch_all((243, 0), (244, 0), (245, 0))
+)
+has_genesect: ExtendedRule = lambda state, world: state.pokemon_bw_encounters[world.player].catch_form(649, 0)
+has_shaymin: ExtendedRule = lambda state, world: state.pokemon_bw_encounters[world.player].catch(492)
+has_other_locations_species: ExtendedRule = lambda state, world: (
+    state.pokemon_bw_encounters[world.player].catch_form(world.other_locations_species[0], world.other_locations_species[1])
+)
 has_20_species: ExtendedRule = build_seen_ext_rule(20)
 has_25_species: ExtendedRule = build_seen_ext_rule(25)
 has_51_species: ExtendedRule = build_seen_ext_rule(51)
@@ -335,17 +357,17 @@ has_115_species_seen: ExtendedRule = build_seen_ext_rule(115)
 # Miscellaneous/mixed requirements
 
 has_fighting_type_species: ExtendedRule = lambda state, world: (
-    state.has_any(world.fighting_type_species, world.player)
+    state.pokemon_bw_encounters[world.player].catch_any(*world.fighting_type_species)
 )
 has_studio_castelia_type_species: ExtendedRule = lambda state, world: (
-    state.has_any(world.studio_castelia_type_species, world.player)
+    state.pokemon_bw_encounters[world.player].catch_any(*world.studio_castelia_type_species)
 )
 dark_cave: ExtendedRule = lambda state, world: (
     not world.options.modify_logic.is_require_flash or can_use_flash(state, world)
     or state.has("Out of logic", world.player)
 )
 driftveil_random_tm: ExtendedRule = lambda state, world: (
-    state.has_all((world.driftveil_random_tm, world.other_locations_species), world.player)
+    state.has(world.driftveil_random_tm, world.player) and has_other_locations_species(state, world)
 )
 route_8_logic: ExtendedRule = lambda state, world: (
     can_use_surf(state, world) or (

@@ -1,12 +1,10 @@
-from typing import TYPE_CHECKING, Iterable
+from typing import TYPE_CHECKING
 
 from ...locations import PokemonBWLocation
-from BaseClasses import ItemClassification
 from ...items import PokemonBWItem
 
 if TYPE_CHECKING:
     from ... import PokemonBWWorld
-    from ...data import AccessRule
     from .. import SpeciesEntry
 
 
@@ -20,65 +18,45 @@ def create(world: "PokemonBWWorld", catchable_species_data: dict[str, "SpeciesEn
     #   Castform and Cherrim: Having a reliable way to change weather is too complex
     #   Burmy: Checking for access to needed maps will become too complex for door shuffling
     #   Giratina: Requires Griseous Orb to be repeatedly obtainable, maybe I'll add that later
-    #   Shaymin: Gracidea only works on fateful encounters
     #   Darmanitan: Requires repeatable access to Darmanitans with hidden ability
     #   Meloetta: Not possible in BW according to PokéWiki
 
-    def has_any(its: Iterable[str]) -> "AccessRule":
-        return lambda state: state.has_any(its, world.player)
-
-    def has_any_and_has(its: Iterable[str], it: str) -> "AccessRule":
-        return lambda state: state.has_any(its, world.player) and state.has(it, world.player)
-
-    seasons = ("Spring", "Summer", "Autumn", "Winter")
-    for pokemon in ("Deerling", "Sawsbuck"):
-        forms = tuple(f"{pokemon} ({season})" for season in seasons)
+    seasons = (("Spring", 0), ("Summer", 1), ("Autumn", 2), ("Winter", 3))
+    for pokemon, dex in (("Deerling", 585), ("Sawsbuck", 586)):
+        forms = tuple(f"{pokemon} ({season})" for season, _ in seasons)
         if (
             any(form in catchable_species_data for form in forms) and
             world.options.season_control != "vanilla"
         ):
             region = world.regions["Nimbasa City"]
-            for season in seasons:
-                location = PokemonBWLocation(world.player, "[FormChng] " + pokemon + " in " + season, None, region)
-                item = PokemonBWItem(f"{pokemon} ({season})", ItemClassification.progression, None, world.player)
-                location.place_locked_item(item)
+            for season, form in seasons:
                 if world.options.season_control == "randomized":
-                    location.access_rule = has_any_and_has(forms, season)
+                    rule = lambda state: state.has(season, world.player) and state.pokemon_bw_encounters[world.player].catch(dex)
                 else:
-                    location.access_rule = has_any(forms)
-                region.locations.append(location)
+                    rule = lambda state: state.pokemon_bw_encounters[world.player].catch(dex)
+                region.add_event("[FormChng] " + pokemon + " in " + season, f"[Species] {dex} {form}", rule, PokemonBWLocation, PokemonBWItem, False)
 
     rotom_machines = ("Heat", "Wash", "Frost", "Fan", "Mow", "Default")
     rotom_forms = (*(f"Rotom ({machine})" for machine in rotom_machines[:5]), "Rotom")
     if any(form in catchable_species_data for form in rotom_forms):
-        region = world.regions["Route 9"]
-        for form_num in range(6):
-            location = PokemonBWLocation(world.player, "[FormChng] Rotom to "+rotom_machines[form_num], None, region)
-            item = PokemonBWItem(rotom_forms[form_num], ItemClassification.progression, None, world.player)
-            location.place_locked_item(item)
-            location.access_rule = has_any(rotom_forms)
-            region.locations.append(location)
+        region = world.regions["Shopping Mall Nine Back Room"]
+        region.add_event("[FormChng] Rotom", "[Species] 479 0, 479 1, 479 2, 479 3, 479 4, 479 5",
+                         lambda state: state.pokemon_bw_encounters[world.player].catch(479),
+                         PokemonBWLocation, PokemonBWItem, False)
 
     deoxys_appends = ("Attack", "Defense", "Speed", "Default")
     deoxys_forms = (*(f"Deoxys ({append})" for append in deoxys_appends[:3]), "Deoxys")
     if any(form in catchable_species_data for form in deoxys_forms):
-        region = world.regions["Nacrene City"]
-        for form_num in range(4):
-            location = PokemonBWLocation(world.player, "[FormChng] Deoxys to "+deoxys_appends[form_num], None, region)
-            item = PokemonBWItem(deoxys_forms[form_num], ItemClassification.progression, None, world.player)
-            location.place_locked_item(item)
-            location.access_rule = has_any(deoxys_forms)
-            region.locations.append(location)
+        region = world.regions["Nacrene Museum"]
+        region.add_event("[FormChng] Deoxys", "[Species] 386 0, 386 1, 386 2, 386 3",
+                         lambda state: state.pokemon_bw_encounters[world.player].catch(386),
+                         PokemonBWLocation, PokemonBWItem, False)
 
     if "Shaymin" in catchable_species_data or "Shaymin (Sky)" in catchable_species_data:
-        region = world.regions["Form Change"]
-        location = PokemonBWLocation(world.player, "[FormChng] Shaymin to Sky", None, region)
-        item = PokemonBWItem("Shaymin (Sky)", ItemClassification.progression, None, world.player)
-        location.place_locked_item(item)
-        location.access_rule = lambda state: state.has_all(("Shaymin", "Gracidea"), world.player)
-        region.locations.append(location)
-        location = PokemonBWLocation(world.player, "[FormChng] Shaymin to Land", None, region)
-        item = PokemonBWItem("Shaymin", ItemClassification.progression, None, world.player)
-        location.place_locked_item(item)
-        location.access_rule = lambda state: state.has_all(("Shaymin (Sky)", "Gracidea"), world.player)
-        region.locations.append(location)
+        region = world.regions["Pokédex"]
+        region.add_event("[FormChng] Shaymin", "[Species] 492 0, 492 1",
+                         lambda state: state.pokemon_bw_encounters[world.player].catch(492),
+                         PokemonBWLocation, PokemonBWItem, False)
+
+    # TODO add Burmy form change by using mixin with a new attribute environment that is set by all wild methods and trainers
+    # TODO add Griseous Orb to some seller and add Giratina form change

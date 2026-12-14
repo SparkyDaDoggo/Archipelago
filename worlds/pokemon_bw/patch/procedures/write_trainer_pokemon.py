@@ -1,3 +1,4 @@
+import math
 import zipfile
 from typing import TYPE_CHECKING
 
@@ -24,35 +25,38 @@ def write_species(bw_patch_instance: "PokemonBWPatch", opened_zipfile: zipfile.Z
         100 if mods.is_tolerance_100 else -1,
     ))
     tolerance = 20 if tolerance == -1 else tolerance
-    all_distances = bw_patch_instance.world.__class__.distances_by_sphere
-    first_level: dict[str, tuple[int, int]] = {}
-    if adjust_sphere and not all_distances:
-        bw_patch_instance.world.calculate_distances_by_sphere()
-    distances = all_distances.get(bw_patch_instance.world.player, {})
-    max_distance = bw_patch_instance.world.__class__.max_distance_by_sphere
+
+    trainer_spheres = bw_patch_instance.world.trainer_spheres
+    max_sphere = bw_patch_instance.world.max_sphere
+    ghetsis_sphere = trainer_spheres[232]
+    if ghetsis_sphere / max_sphere < 0.54:
+        ghetsis_sphere = math.ceil(max_sphere * 0.54)
+    ghetsis_sphere = min(max_sphere, max(ghetsis_sphere, 5))
+    first_level: list[dict[str, tuple[int, int]]] = [{} for _ in range(max_sphere + 1)]
 
     # regarding modify levels
     mod_value = bw_patch_instance.world.options.modify_levels.value
     if isinstance(mod_value, dict):
-        calcs = [{"type": "Wild", "mode": mod_value["Wild mode"], "value": mod_value["Wild value"]},
-                 {"type": "Trainer", "mode": mod_value["Trainer mode"], "value": mod_value["Trainer value"]}]
+        calcs = [{"type": "Wild", "mode": mod_value["Wild mode"], "value": mod_value["Wild value"], "cap": False},
+                 {"type": "Trainer", "mode": mod_value["Trainer mode"], "value": mod_value["Trainer value"], "cap": False}]
     else:
-        calcs: list[dict[str, int | str]] = mod_value
-    calcs = [calc for calc in calcs if ModifyLevels.is_modified(calc["mode"], calc["value"])]
+        calcs: list[dict[str, int | str | bool]] = mod_value
+    calcs = [calc for calc in calcs if ModifyLevels.is_modified(calc["mode"], calc["value"], calc["cap"])]
     trainer_calcs = tuple(calc for calc in calcs if calc["type"] == "Trainer")
 
     slots: list[bytearray] = [
         bytearray(6*4)
-        for _ in range(616)
+        for _ in range(len(trainer_table) + 1)
     ]
 
     for pokemon in bw_patch_instance.world.trainer_teams:
         t_data = trainer_table[pokemon.trainer_id - 1]
-        if adjust_sphere:
-            new_level = adjust_trainer(pokemon, t_data, distances, first_level, max_distance) if not t_data.do_not_adjust else pokemon.level
+        if adjust_sphere and not t_data.do_not_adjust:
+            sphere = trainer_spheres[pokemon.trainer_id]
+            new_level = adjust_trainer(pokemon, t_data, sphere, first_level[sphere], ghetsis_sphere)
             for calc in trainer_calcs:
-                new_level = ModifyLevels.modify(calc["mode"], calc["value"], new_level)
-            new_level = max(new_level, pokemon.level * (100 - tolerance) // 100, 1)
+                new_level = ModifyLevels.modify(calc["mode"], calc["value"], new_level, calc["cap"])
+            new_level = ModifyLevels.cap(pokemon.level + (new_level - pokemon.level) * tolerance // 100)
         else:
             new_level = pokemon.level
         if new_level != pokemon.level:
@@ -97,6 +101,8 @@ def patch_species(rom: NintendoDSRom, world_package: str, bw_patch_instance: "Po
 
             patch_address = team_slot * 4
             file_address = team_slot * entry_length + 4
+            if file_address >= len(pokemon_file):
+                break  # Band-aid fix
             if any(patch_file[patch_address:patch_address+3]):
                 pokemon_file[file_address:file_address+3] = patch_file[patch_address:patch_address+3]
                 if unique_moves:

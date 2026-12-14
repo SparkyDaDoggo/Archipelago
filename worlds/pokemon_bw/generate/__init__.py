@@ -1,11 +1,30 @@
 from dataclasses import dataclass
-from typing import Self, TYPE_CHECKING, Iterator, Literal
+from typing import Self, TYPE_CHECKING, Iterator, Literal, Iterable
 
 from ..data import InclusionRule, ExtendedRule, SpeciesData, LevelUpMovesetData, TMHMMovesetData, MoveData
 from ..data.pokemon import movesets_level_up, movesets_tm_hm
+from ..data.locations.encounters.methods import methods_table
 
 if TYPE_CHECKING:
     from .. import PokemonBWWorld
+
+
+class CounterList(list[int]):
+
+    def __init__(self, seq: Iterable | int = ()):
+        if isinstance(seq, int):
+            seq = (0, ) * seq
+        super().__init__(seq)
+
+    def __setitem__(self, key: int, value: int):
+        if len(self) < key + 1:
+            self.extend(0 for _ in range(key + 1 - len(self)))
+        super().__setitem__(key, value)
+
+    def __getitem__(self, key: int) -> int:
+        if len(self) < key + 1:
+            return 0
+        return super().__getitem__(key)
 
 
 class EvoLine:
@@ -161,8 +180,7 @@ class EncounterEntry:
     region: str = ""
 
     def build_region(self) -> Self:
-        season = '' if not self.encounter_region[1] else f" ({self.encounter_region[1]})"
-        self.region = f"{self.encounter_region[0]}{season} - {self.encounter_region[2]}"
+        self.region = methods_table[self.encounter_region].region
         return self
 
 
@@ -193,6 +211,7 @@ class TrainerPokemonEntry:
     team_number: int
     species: str
     level: int
+    gender: int
     write: int
     """b0 is level
     b1 is species"""

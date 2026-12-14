@@ -17,7 +17,7 @@ def lookup(domain: int) -> dict[str, int]:
 
 
 def create(world: "PokemonBWWorld", catchable_species_data: dict[str, "SpeciesEntry"],
-           seeable_species_data: dict[str, "SpeciesEntry"]) -> None:
+           seeable_species_data: dict[tuple[str, int], "SpeciesEntry"]) -> None:
     from ....data.locations.sanity.seensanity import location_table
     from ....data.pokemon.pokedex import by_number
 
@@ -25,8 +25,7 @@ def create(world: "PokemonBWWorld", catchable_species_data: dict[str, "SpeciesEn
         return
 
     def get_rule(dex: int) -> Callable[[CollectionState], bool]:
-        all_forms = tuple(f.species_name for f in world.species_entries_by_id[dex, 0].all_forms if f)
-        return lambda state: state.has_any((prefix + f for f in all_forms for prefix in ("", "[Seen] ")), world.player)
+        return lambda state: state.pokemon_bw_encounters[world.player].see(dex)
 
     r: "Region" = world.regions["Pokédex"]
     seeable_dex: list[str] = []

@@ -24,16 +24,11 @@ def create(world: "PokemonBWWorld", catchable_species_data: dict[str, "SpeciesEn
         return
 
     r: "Region" = world.regions["Pokédex"]
-    catchable_forms: list[str] = []
     shinyformsanity_ids: list[int] = []
-    for data in catchable_species_data.values():
-        if data.dex_name not in catchable_forms:
-            catchable_forms.append(data.dex_name)
 
-    def create_location(loc_name: str, spec: str) -> None:
+    def create_location(loc_name: str, species_id: tuple[int, int]) -> None:
         l: PokemonBWLocation = PokemonBWLocation(world.player, loc_name, world.location_name_to_id[loc_name], r)
         l.progress_type = LocationProgressType.DEFAULT
-        l.access_rule = lambda state: state.has(spec, world.player)
         r.locations.append(l)
         shinyformsanity_ids.append(table[loc_name].flag_id)
 
@@ -42,7 +37,7 @@ def create(world: "PokemonBWWorld", catchable_species_data: dict[str, "SpeciesEn
             spec_name = form_alias.get(form_name, form_name)
             if spec_name in catchable_species_data:
                 name = f"Pokédex - Find a shiny {form_name}"
-                create_location(name, spec_name)
+                create_location(name, table[name].species_id)
     else:
         catchable_forms: list[tuple[int, int]] = []
         for data in catchable_species_data.values():
@@ -53,6 +48,6 @@ def create(world: "PokemonBWWorld", catchable_species_data: dict[str, "SpeciesEn
         count = min(world.options.shinyformsanity.value, len(possible))
         for _ in range(count):
             chosen = possible.pop()
-            create_location(chosen[0], world.species_entries_by_id[chosen[1].species_id].species_name)
+            create_location(chosen[0], chosen[1].species_id)
 
     world.dexsanity_numbers["shinyformsanity"] = shinyformsanity_ids

@@ -18,7 +18,7 @@ def lookup(domain: int) -> dict[str, int]:
 
 
 def create(world: "PokemonBWWorld", catchable_species_data: dict[str, "SpeciesEntry"],
-           seeable_species_data: dict[str, "SpeciesEntry"]) -> None:
+           seeable_species_data: dict[tuple[str, int], "SpeciesEntry"]) -> None:
     from ....data.pokemon.species import unique_forms, form_alias
     from ....data.locations.rules import build_form_seen_rule
 

@@ -17,21 +17,15 @@ def lookup(domain: int) -> dict[str, int]:
 
 
 def create(world: "PokemonBWWorld", catchable_species_data: dict[str, "SpeciesEntry"],
-           seeable_species_data: dict[str, "SpeciesEntry"]) -> None:
+           seeable_species_data: dict[tuple[str, int], "SpeciesEntry"]) -> None:
     from ....data.locations.sanity.gendersanity import location_table
     from ....data.pokemon.pokedex import by_number
 
     if not world.options.gendersanity:
         return
 
-    def get_rule(dex: int) -> Callable[[CollectionState], bool]:
-        all_forms = tuple(prefix + f.species_name for f in world.species_entries_by_id[dex, 0].all_forms
-                          for prefix in ("", "[Seen] ") if f)
-        if len(all_forms) > 1:
-            return lambda state: state.has_any(all_forms, world.player)
-        else:
-            f = all_forms[0]
-            return lambda state: state.has_any((f, "[Seen] " + f), world.player)
+    def get_rule(dex: int, gender: int) -> Callable[[CollectionState], bool]:
+        return lambda state: state.pokemon_bw_encounters[world.player].see_gender(dex, gender)
 
     r: "Region" = world.regions["Pokédex"]
     genderable_dex: list[str] = []
@@ -47,7 +41,7 @@ def create(world: "PokemonBWWorld", catchable_species_data: dict[str, "SpeciesEn
     def create_location(loc_name: str) -> None:
         loc_data = location_table[loc_name]
         l: PokemonBWLocation = PokemonBWLocation(world.player, loc_name, world.location_name_to_id[loc_name], r)
-        l.access_rule = get_rule(loc_data.dex_number)
+        l.access_rule = get_rule(loc_data.dex_number, int(bool(loc_data.gender)))
         if loc_data.ut_alias is not None:
             world.location_id_to_alias[world.location_name_to_id[loc_name]] = loc_data.ut_alias
         r.locations.append(l)

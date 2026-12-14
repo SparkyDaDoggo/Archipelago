@@ -178,13 +178,14 @@ def generate_trade_encounters(world: "PokemonBWWorld",
         diff_enc = data.species_black != data.species_white
         encounters[name] = TradeEncounterEntry(versioned_species(data), versioned_wanted(data),
                                                data.encounter_region, diff_enc)
-        if not world.options.modify_logic.is_consider_trades:
-            continue
-        if not world.options.modify_logic.is_consider_static and not world.options.randomize_wild_pokemon.is_randomize:
-            continue
-        if is_dynamic and diff_enc:
-            continue
-        species_checklist.check(world.species_entries_by_id[versioned_species(data)])
+        # Trades aren't in-logic for obtaining any species anymore, but they still require something
+        # if not world.options.modify_logic.is_consider_trades:
+        #     continue
+        # if not world.options.modify_logic.is_consider_static and not world.options.randomize_wild_pokemon.is_randomize:
+        #     continue
+        # if is_dynamic and diff_enc:
+        #     continue
+        # species_checklist.check(world.species_entries_by_id[versioned_species(data)])
         species_checklist.add(world.species_entries_by_id[(versioned_wanted(data), 0)])
 
     return encounters

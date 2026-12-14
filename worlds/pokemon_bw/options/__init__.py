@@ -769,11 +769,12 @@ class ModifyLogic(ToggleSet):
     is_require_flash = True
     is_consider_evos = True, "Consider evolutions"
     is_consider_static = True, "Consider static pokemon"
-    is_consider_trades = False
+    # is_consider_trades = False
     is_consider_form_change = True
     is_consider_trainers = True
     ignore_deprecated = [
         "Prioritize key item locations",
+        "Consider trades",
     ]
 
 

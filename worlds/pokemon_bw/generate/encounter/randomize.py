@@ -7,8 +7,7 @@ if TYPE_CHECKING:
 def create_encounter(world: "PokemonBWWorld") -> None:
     from . import wild, checklist, static, plando, trainers, levels
     from .. import EncounterEntry, TrainerPokemonEntry
-    from ...data.locations.encounters import slots
-    from ...data.locations.encounters import regions as enc_regions
+    from ...data.locations.encounters import slots, regions as enc_regions
     from ...data.trainers.pokemon import table as trainer_pokemon_table
     from ...data.trainers.data import table as trainers_table
 
@@ -26,7 +25,7 @@ def create_encounter(world: "PokemonBWWorld") -> None:
         for data in slots.table
     }
     world.trainer_teams = [
-        TrainerPokemonEntry(data.trainer_id, data.team_number, data.species, data.level, 0)
+        TrainerPokemonEntry(data.trainer_id, data.team_number, data.species, data.level, data.gender, 0)
         for data in trainer_pokemon_table if trainers_table[data.trainer_id - 1].region
     ]
 
