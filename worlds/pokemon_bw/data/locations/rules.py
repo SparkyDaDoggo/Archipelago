@@ -206,6 +206,7 @@ has_defeated_elite_four: ExtendedRule = lambda state, world: state.has_all((
     "[Event] Defeating elite four Shauntal", "[Event] Defeating elite four Marshal",
     "[Event] Defeating elite four Grimsley", "[Event] Defeating elite four Caitlin", ), world.player)
 has_beaten_ghetsis: ExtendedRule = lambda state, world: state.has("[Event] Defeating Ghetsis", world.player)
+has_beaten_alder: ExtendedRule = lambda state, world: state.has("[Event] Defeating champ Alder", world.player)
 
 has_access_magnetic_area: ExtendedRule = lambda state, world: state.has("[Event] Magnetic Area", world.player)
 has_access_moss_rock: ExtendedRule = lambda state, world: state.has("[Event] Moss Rock", world.player)

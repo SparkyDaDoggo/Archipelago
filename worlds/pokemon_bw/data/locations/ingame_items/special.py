@@ -1,6 +1,6 @@
 from ..rules import *
 from ..progress_type import *
-from ... import FlagLocationData, TMLocationData
+from ... import FlagLocationData, TMLocationData, IfExtRules as IF
 
 gym_badges: dict[str, FlagLocationData] = {
     "Striaton Gym - Badge reward": FlagLocationData(0x172, always_default, "Striaton Gym", None, None),
@@ -40,11 +40,11 @@ tm_hm_ncps: dict[str, TMLocationData] = {
     "Relic Castle - TM from sage Ryoku": TMLocationData(0x19D, always_default, "Relic Castle Basement Volcarona Entrance", None, None),
     "Nimbasa City - TM from ace trainer in western building": TMLocationData(290, always_default, "Nimbasa City North West House 1F", None, None),
     "Nimbasa City - TM from lady in Musical Theater": TMLocationData(267, always_default, "Musical Theater", None, None),
-    "Driftveil City - TM from Bianca": TMLocationData(0x1A0, always_default, "Driftveil City", None, has_defeated_driftveil_gym),
+    "Driftveil City - TM from Bianca": TMLocationData(0x1A0, always_default, "Driftveil City", None, IF(shuffled_doors, has_defeated_driftveil_gym)),
     "Cold Storage - TM from sage Zinzolin": TMLocationData(0x1A1, post_ghetsis, "Cold Storage Container", None, has_beaten_ghetsis),
     "Chargestone Cave - TM from sage Bronius": TMLocationData(0x1A4, post_ghetsis, "Chargestone Cave B2F", None, has_beaten_ghetsis),
     "Route 7 - TM from battle girl": TMLocationData(133, always_default, "Route 7", None, None),
-    "Twist Mountain - TM from Alder": TMLocationData(0x1A5, always_default, "Twist Mountain Entrance", None, has_defeated_mistralton_gym),
+    "Twist Mountain - TM from Alder": TMLocationData(0x1A5, always_default, "Twist Mountain Entrance", None, IF(shuffled_doors, has_defeated_mistralton_gym)),
     "Icirrus City - TM from old lady in pokémon center": TMLocationData(135, always_default, "Icirrus City Pokemon Center", None, None),
     "Route 8 - TM from western parasol lady": TMLocationData(258, always_default, "Route 8", None, None),
     "Tubeline Bridge - TM from battle girl": TMLocationData(260, always_default, "Tubeline Bridge", None, None),
