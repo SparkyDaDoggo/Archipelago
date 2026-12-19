@@ -1,7 +1,7 @@
 import datetime
 import logging
 import os
-from typing import ClassVar, Mapping, Any, TextIO
+from typing import ClassVar, Mapping, Any, TextIO, Self
 
 import settings
 from BaseClasses import MultiWorld, Tutorial, Region, Item, CollectionState
@@ -40,13 +40,42 @@ class PokemonBWSettings(settings.Group):
             rom.validate("white", path)
 
     class PokemonBWDynamicRomFile(settings.UserFilePath):
-        """File name of your Pokémon Black or White Version ROM"""
+        """File name of your Pokémon Black OR White Version ROM,
+        if you chose dynamic as the version in your player options"""
         description = "Pokemon Black or White Version ROM"
         copy_to = "PokemonBWDynamic.nds"
 
         @classmethod
         def validate(cls, path: str) -> None:
             rom.validate("dynamic", path)
+
+        def browse(self, *args, **kwargs) -> Self | None:
+            dst = self.__class__(PokemonBWSettings.PokemonBlackRomFile.copy_to)
+            if dst.exists():
+                return dst
+            dst = self.__class__(PokemonBWSettings.PokemonWhiteRomFile.copy_to)
+            if dst.exists():
+                return dst
+            return super().browse(*args, **kwargs)
+
+    class PokemonB2W2DynamicRomFile(settings.UserFilePath):
+        """File name of your Pokémon Black 2 or White 2 Version ROM,
+        required for the BW2 Backport option"""
+        description = "Pokemon Black 2 or White 2 Version ROM"
+        copy_to = "PokemonB2W2Dynamic.nds"
+
+        @classmethod
+        def validate(cls, path: str) -> None:
+            rom.validate("bw2", path)
+
+        def browse(self, *args, **kwargs) -> Self | None:
+            dst = self.__class__("PokemonBlack2.nds")
+            if dst.exists():
+                return dst
+            dst = self.__class__("PokemonWhite2.nds")
+            if dst.exists():
+                return dst
+            return super().browse(*args, **kwargs)
 
     class UTPackPath(settings.FilePath):
         """Path to the user's Pokémon Black and White Poptracker Pack."""
@@ -96,6 +125,7 @@ class PokemonBWSettings(settings.Group):
     black_rom: PokemonBlackRomFile = PokemonBlackRomFile(PokemonBlackRomFile.copy_to)
     white_rom: PokemonWhiteRomFile = PokemonWhiteRomFile(PokemonWhiteRomFile.copy_to)
     dynamic_rom: PokemonBWDynamicRomFile = PokemonBWDynamicRomFile(PokemonBWDynamicRomFile.copy_to)
+    b2w2_rom: PokemonB2W2DynamicRomFile = PokemonB2W2DynamicRomFile(PokemonB2W2DynamicRomFile.copy_to)
     ut_pack_path: UTPackPath | str = UTPackPath()
     # remove_collected_field_items: RemoveCollectedFieldItems | bool = False
     enable_encounter_plando: EnableEncounterPlando | bool = True

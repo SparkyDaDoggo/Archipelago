@@ -285,7 +285,11 @@ def validate(version: str, file_name: str):
         header = f.read(18)
     full = (b'POKEMON\x20B\0\0\0IRBO01', b'POKEMON\x20W\0\0\0IRAO01')
 
-    if version == "dynamic":
+    if version == "bw2":
+        if header[:12] not in (b'POKEMON\x20B2\0\0', b'POKEMON\x20W2\0\0'):
+            raise ValueError(f"Supplied backport ROM appears to not be a copy of Pokémon Black 2 or White 2 "
+                             f"Version ({header}).")
+    elif version == "dynamic":
         if header not in full:
             if b'IRA' in header:
                 raise ValueError("Supplied base ROM appears to be a non-english copy of Pokémon White Version. "
