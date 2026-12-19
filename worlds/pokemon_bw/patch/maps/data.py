@@ -610,9 +610,11 @@ class NPCEntity:
     rail_side: int
     x: int
     z: int
-    y: bytes
+    y: bytes | float
 
     def to_bytes(self) -> bytes:
+        if isinstance(self.y, float):
+            self.y = int(self.y * 4096).to_bytes(4, signed=True)
         if self.is_rail:
             coords = write_bytes((
                 (self.rail_line, 2, False),

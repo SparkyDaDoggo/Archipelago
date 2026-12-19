@@ -68,7 +68,7 @@ def write_patch(bw_patch_instance: "PokemonBWPatch", opened_zipfile: zipfile.Zip
             arr[file[2]*4+2] = slot.min_level
             arr[file[2]*4+3] = slot.max_level
 
-    for file_num in range(112):
+    for file_num in range(len(encounter_regions)):
         if any(slots[file_num][3]):
             data = slots[file_num][0] + slots[file_num][1] + slots[file_num][2] + slots[file_num][3]
         elif any(slots[file_num][2]):
@@ -93,10 +93,12 @@ def patch(rom: NintendoDSRom, world_package: str, bw_patch_instance: "PokemonBWP
     ]
     area_flags = (1, ) * 12 + (2, ) * 12 + (4, ) * 12 + (8, ) * 5 + (0x10, ) * 5 + (0x20, ) * 5 + (0x40, ) * 5
 
-    for file_num in range(112):
+    for file_num in range(len(map_to_area)):
 
+        if f"wild/{file_num}" not in bw_patch_instance.files:
+            continue
         game_file = bytearray(narc.files[file_num])
-        patch_file = bw_patch_instance.get_file(f"wild/{file_num}")
+        patch_file = bw_patch_instance.files[f"wild/{file_num}"]
         season_count_game = len(game_file) // (56 * 4 + 8)
         season_count_patch = len(patch_file) // (56 * 4)
         if season_count_patch > season_count_game:

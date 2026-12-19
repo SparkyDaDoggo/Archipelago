@@ -121,6 +121,8 @@ class PatchMethods:
             procedures.append("season_patch")
         # if patch.world.options.reusable_tms.current_key in ("no", "off_please", "im_serious_no", "im_a_masochist"):
         #     procedures.append("tms_patch")
+        if "backport" in patch.world.options.b2w2_backport:
+            procedures.append("write_backport")
         if any(encounter.write for encounter in patch.world.wild_encounter.values()):
             procedures.append("write_wild_pokemon")
             write_wild_pokemon.write_patch(patch, opened_zipfile)
@@ -185,7 +187,7 @@ class PatchMethods:
         from .patch.procedures import (base_patch, season_patch, write_wild_pokemon, write_trainer_pokemon, write_text,
                                        modify_rates, write_evolutions, write_stats, write_levelup_movesets, tms_patch,
                                        write_move_data, write_type_chart, write_egg_species, write_scripts,
-                                       write_static_pokemon)
+                                       write_static_pokemon, write_backport)
         from .plugins.patch import plugins_patch
 
         patch_procedures: dict[str, Callable[[NintendoDSRom, str, PokemonBWPatch,
@@ -193,6 +195,7 @@ class PatchMethods:
             "base_patch": base_patch.patch,
             "season_patch": season_patch.patch,
             "tms_patch": tms_patch.patch,
+            "write_backport": write_backport.patch,
             "write_wild_pokemon": write_wild_pokemon.patch,
             "write_trainer_pokemon": write_trainer_pokemon.patch_species,
             "write_static_pokemon": write_static_pokemon.patch,
