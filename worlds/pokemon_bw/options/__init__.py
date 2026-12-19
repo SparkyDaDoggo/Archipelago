@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 from BaseClasses import PlandoOptions
 from Options import (Choice, PerGameCommonOptions, Range, Toggle, PlandoTexts, OptionError,
-                     OptionCounter, StartInventoryPool, OptionDict, ItemSet, Visibility)
+                     OptionCounter, StartInventoryPool, OptionDict, ItemSet, Visibility, FreeText)
 from .sanity import (Dexsanity, Dexcountsanity, Shinysanity, Shinycountsanity, Seensanity, Seencountsanity, Formsanity,
                      Formcountsanity, Shinyformcountsanity, Shinyformsanity, Gendersanity, Gendercountsanity,
                      Shinygendersanity, Shinygendercountsanity, GendercountMode)
@@ -618,6 +618,43 @@ class ReplaceEvoMethods(ToggleSet):
     is_stats = False
 
 
+class B2W2Backport(FreeText):
+    """
+    Ports over various cities, routes, dungeons, and other types of
+    maps from **Black 2 and White 2**. This requires you to also
+    provide a Black 2 or White 2 ROM alongside the base Black or
+    White ROM.
+
+    In order to enable this, you need to type "backport" for this
+    option. That is to prevent accidentally enabling this in the
+    case of someone not reading this option description, since it
+    requires an additional ROM.
+
+    Currently, only parts of the B2W2-exclusive maps are ported over.
+    More content will be added in the future.
+    """
+    display_name = "B2W2 Backport"
+    valid_keys = [
+        "backport"
+    ]
+
+    @classmethod
+    def from_text(cls, text: str) -> typing.Self:
+        text = text.strip().casefold()
+        if text == "random":
+            text = " ".join(key for key in cls.valid_keys if random.randint(0, 1))
+        return super().from_text(text)
+
+    def __contains__(self, item: str) -> bool:
+        return item in self.value
+
+    @classmethod
+    def validate_text(cls, data: str):
+        for value in data.split():
+            if value not in cls.valid_keys:  # data is expected to already be casefold here
+                raise OptionError(f"Unexpected value for option {cls.display_name}: {value}")
+
+
 class MasterBallSeller(ToggleSet):
     """
     Adds the possibility to buy or obtain an unlimited amount of Master Balls.
@@ -1001,6 +1038,7 @@ class PokemonBWOptions(PerGameCommonOptions):
     modify_levels: ModifyLevels
     modify_encounter_rates: ModifyEncounterRates
     replace_evo_methods: ReplaceEvoMethods
+    b2w2_backport: B2W2Backport
 
     # Miscellaneous
     exp_multiplier: ExpMultiplier
