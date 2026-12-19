@@ -79,3 +79,11 @@ IBGate = Insect Badge Gate
 AbShrine = Abundant Shrine
 LoForest = Lostlorn Forest
 UnTown = Undella Town
+
+AsCity = Aspertia City
+FlRanch = Floccesy Ranch
+ViCity = Virbank City
+ViComp = Virbank Complex
+    O = Outer
+    I = Inner
+NatPres = Nature Preserve

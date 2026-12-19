@@ -393,6 +393,7 @@ monkeys_not_split: InclusionRule = lambda world: (
 )
 black_version: InclusionRule = lambda world: world.options.version == "black"
 white_version: InclusionRule = lambda world: world.options.version == "white"
+bw2_backport: InclusionRule = lambda world: "backport" in world.options.b2w2_backport
 # TODO properly implement when door shuffle
 shuffled_doors: InclusionRule = lambda world: False and world.options.door_shuffle.any_shuffled()
 vanilla_doors: InclusionRule = lambda world: True or not world.options.door_shuffle.any_shuffled()

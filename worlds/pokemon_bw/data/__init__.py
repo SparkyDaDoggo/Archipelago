@@ -221,6 +221,7 @@ class RegionData(NamedTuple):
     map_id: int  # -1 for virtual maps
     has_encounters: bool  # referring to map id
     full_map: bool = True  # Not a full map are e.g. Route 1 East/West
+    inclusion_rule: InclusionRule | None = None
 
 
 class RegionConnectionData(NamedTuple):
@@ -299,6 +300,7 @@ class EncounterMethodData(NamedTuple):
     season: int
     offset: int
     region: str
+    inclusion_rule: InclusionRule | None = None
 
 
 class EncounterRegionData(NamedTuple):
@@ -309,6 +311,8 @@ class EncounterRegionData(NamedTuple):
     summer_methods: tuple[str, ...] = ()
     autumn_methods: tuple[str, ...] = ()
     winter_methods: tuple[str, ...] = ()
+    inclusion_rule: InclusionRule | None = None
+    is_bw2: bool = False
 
 
 class EventData(NamedTuple):

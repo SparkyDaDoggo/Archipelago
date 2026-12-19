@@ -334,6 +334,8 @@ class PokemonBWWorld(World):
         for world in bw_worlds:
             world.method_spheres.extend(() for _ in range(len(region_list)))
             for name, erdata in region_list.items():
+                if erdata.inclusion_rule and not erdata.inclusion_rule(world):
+                    continue
                 world.method_spheres[erdata.file] = ({m: 0 for m in erdata.methods}, ) if not erdata.seasons else (
                     {m: 0 for m in erdata.spring_methods},
                     {m: 0 for m in erdata.summer_methods},

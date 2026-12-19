@@ -37,6 +37,7 @@ def generate_wild_encounters(world: "PokemonBWWorld",
     from ...data.pokemon.species import forms_by_dex, get_weighted_random_species
     from ...data.pokemon.types import by_name as types_by_name
     from ...data.locations import rules
+    from ...data.locations.encounters.regions import region_list as enc_regions
 
     if not world.options.randomize_wild_pokemon.is_randomize:
         return
@@ -52,7 +53,9 @@ def generate_wild_encounters(world: "PokemonBWWorld",
         group = copy_checklist[entry.file_index]
         if group and group.search().head != entry:
             copy_slots.append(entry)
-        elif (entry.encounter_region[1] and is_vanilla_seasons) or (is_dynamic and entry.different_vanilla):
+        elif ((entry.encounter_region[1] and is_vanilla_seasons) or
+              (is_dynamic and entry.different_vanilla) or
+              (enc_regions[entry.encounter_region[0]].is_bw2 and entry.different_vanilla)):
             other_slots.append(entry)
         else:
             logic_slots.append(entry)
@@ -63,7 +66,8 @@ def generate_wild_encounters(world: "PokemonBWWorld",
     stats_threshold: int = world.options.pokemon_randomization_adjustments["Overpowered threshold"]
     blacklist = world.options.wild_randomization_blacklist.value
     area_types: dict[str, str] = {}
-    consider_evos = world.options.modify_logic.is_consider_evos and not world.options.randomize_evolutions.is_every_level
+    consider_evos = (world.options.modify_logic.is_consider_evos
+                     and not world.options.randomize_evolutions.is_every_level)
 
     # Devolve overpowered species, might be able to reduce the species list a bit
     if mods.is_prevent_overpowered and consider_evos:

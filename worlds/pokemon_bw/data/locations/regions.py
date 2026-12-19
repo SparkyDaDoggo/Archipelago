@@ -1,5 +1,5 @@
 from .. import RegionData
-
+from .rules import bw2_backport
 
 region_list: dict[str, RegionData] = {
     "Menu": RegionData("Virtual", -1, False),
@@ -529,4 +529,68 @@ region_list: dict[str, RegionData] = {
     "N's Castle 4F Right Room": RegionData("Interior", 276, False),
     "N's Castle 5F": RegionData("Interior", 277, False),
     "N's Castle Throne Room": RegionData("Interior", 278, False),
+    # Some maps' IDs were changed because they were added long before all the maps close to them ID-wise,
+    # otherwise it would unnecessarily inflate the zone IDs
+    "Aspertia City": RegionData("City", 427, True, inclusion_rule=bw2_backport),
+    "Aspertia City Protagonist House": RegionData("Interior", 428, False, inclusion_rule=bw2_backport),
+    "Aspertia City Rival House 1F": RegionData("Interior", 429, False, inclusion_rule=bw2_backport),
+    "Aspertia City Rival House 2F": RegionData("Interior", 430, False, inclusion_rule=bw2_backport),
+    "Aspertia City South West House 1F": RegionData("Interior", 431, False, inclusion_rule=bw2_backport),
+    "Aspertia City South West House 2F": RegionData("Interior", 432, False, inclusion_rule=bw2_backport),
+    "Aspertia City North House 1F": RegionData("Interior", 433, False, inclusion_rule=bw2_backport),
+    "Aspertia City North House 2F": RegionData("Interior", 434, False, inclusion_rule=bw2_backport),
+    "Aspertia City Pokemon Center": RegionData("Interior", 435, False, inclusion_rule=bw2_backport),
+    "Cave of Being": RegionData("Dungeon", 436, False, inclusion_rule=bw2_backport),  # originally Aspertia City Trainer school
+    "Route 19": RegionData("Route", 437, True, inclusion_rule=bw2_backport),
+    "Pledge Grove": RegionData("Dungeon", 438, False, inclusion_rule=bw2_backport),  # originally Aspertia Gate
+    "Floccesy Town": RegionData("City", 439, False, inclusion_rule=bw2_backport),
+    "Floccesy Town Alder's House": RegionData("Interior", 440, False, inclusion_rule=bw2_backport),
+    "Floccesy Town South East Left House": RegionData("Interior", 441, False, inclusion_rule=bw2_backport),
+    "Floccesy Town South East Right House": RegionData("Interior", 442, False, inclusion_rule=bw2_backport),
+    "Floccesy Town Pokemon Center": RegionData("Interior", 443, False, inclusion_rule=bw2_backport),
+    "Floccesy Ranch Outside": RegionData("Route", 444, False, inclusion_rule=bw2_backport),
+    "Floccesy Ranch": RegionData("Dungeon", 445, True, inclusion_rule=bw2_backport),
+    "Route 20": RegionData("Route", 446, True, full_map=False, inclusion_rule=bw2_backport),
+    "Route 20 Near Cave": RegionData("Route", 446, True, full_map=False, inclusion_rule=bw2_backport),
+    "Route 20 Fishing": RegionData("Route", 446, True, full_map=False, inclusion_rule=bw2_backport),
+    "Pokestar Studios": RegionData("Dungeon", 447, False, inclusion_rule=bw2_backport),  # originally Route 20 Gate
+    "Virbank City": RegionData("City", 448, True, inclusion_rule=bw2_backport),
+    "Virbank City North House": RegionData("Interior", 449, False, inclusion_rule=bw2_backport),
+    "Virbank City South West House": RegionData("Interior", 450, False, inclusion_rule=bw2_backport),
+    "Virbank City House Near Gym": RegionData("Interior", 451, False, inclusion_rule=bw2_backport),
+    "Virbank City House Near Harbor": RegionData("Interior", 452, False, inclusion_rule=bw2_backport),
+    "Nature Preserve": RegionData("Dungeon", 453, True, full_map=False, inclusion_rule=bw2_backport),  # originally Pokestar Studios Gate
+    "Nature Preserve Behind Puddle": RegionData("Dungeon", 453, True, full_map=False, inclusion_rule=bw2_backport),
+    "Virbank City Pokemon Center": RegionData("Interior", 454, False, inclusion_rule=bw2_backport),
+    # "AAAAAAAAAAAAAAAAAAAAAA": RegionData("City", 455, False, inclusion_rule=bw2_backport),  # originally Virbank Gym Entrance
+    "Virbank Complex Outside": RegionData("Route", 456, True, inclusion_rule=bw2_backport),
+    "Virbank Complex": RegionData("Dungeon", 457, True, inclusion_rule=bw2_backport),
+    # "AAAAAAAAAAAAAAAAAAAAAA": RegionData("City", 458, False, inclusion_rule=bw2_backport),
+    # "AAAAAAAAAAAAAAAAAAAAAA": RegionData("City", 459, False, inclusion_rule=bw2_backport),
+    # "AAAAAAAAAAAAAAAAAAAAAA": RegionData("City", 460, False, inclusion_rule=bw2_backport),
+    # "AAAAAAAAAAAAAAAAAAAAAA": RegionData("City", 461, False, inclusion_rule=bw2_backport),
+    # "AAAAAAAAAAAAAAAAAAAAAA": RegionData("City", 462, False, inclusion_rule=bw2_backport),  # originally Strange House Main Hall
+    # "AAAAAAAAAAAAAAAAAAAAAA": RegionData("City", 463, False, inclusion_rule=bw2_backport),
+    # "AAAAAAAAAAAAAAAAAAAAAA": RegionData("City", 464, False, inclusion_rule=bw2_backport),
+    # "AAAAAAAAAAAAAAAAAAAAAA": RegionData("City", 465, False, inclusion_rule=bw2_backport),
+    # "AAAAAAAAAAAAAAAAAAAAAA": RegionData("City", 466, False, inclusion_rule=bw2_backport),
+    # "AAAAAAAAAAAAAAAAAAAAAA": RegionData("City", 467, False, inclusion_rule=bw2_backport),
+    # "AAAAAAAAAAAAAAAAAAAAAA": RegionData("City", 468, False, inclusion_rule=bw2_backport),
+    # "AAAAAAAAAAAAAAAAAAAAAA": RegionData("City", 469, False, inclusion_rule=bw2_backport),
+    # "AAAAAAAAAAAAAAAAAAAAAA": RegionData("City", 470, False, inclusion_rule=bw2_backport),
+    # "AAAAAAAAAAAAAAAAAAAAAA": RegionData("City", 471, False, inclusion_rule=bw2_backport),
+    # "AAAAAAAAAAAAAAAAAAAAAA": RegionData("City", 472, False, inclusion_rule=bw2_backport),
+    # "AAAAAAAAAAAAAAAAAAAAAA": RegionData("City", 473, False, inclusion_rule=bw2_backport),  # originally Humilau Gym
+    # "AAAAAAAAAAAAAAAAAAAAAA": RegionData("City", 474, False, inclusion_rule=bw2_backport),
+    # "AAAAAAAAAAAAAAAAAAAAAA": RegionData("City", 475, False, inclusion_rule=bw2_backport),
+    # "AAAAAAAAAAAAAAAAAAAAAA": RegionData("City", 476, False, inclusion_rule=bw2_backport),
+    # "AAAAAAAAAAAAAAAAAAAAAA": RegionData("City", 477, False, inclusion_rule=bw2_backport),
+    # "AAAAAAAAAAAAAAAAAAAAAA": RegionData("City", 478, True, inclusion_rule=bw2_backport),  # originally some White Treehollow map
+    # "AAAAAAAAAAAAAAAAAAAAAA": RegionData("City", 44444, False, inclusion_rule=bw2_backport),
+    # "AAAAAAAAAAAAAAAAAAAAAA": RegionData("City", 44444, False, inclusion_rule=bw2_backport),
+    # "AAAAAAAAAAAAAAAAAAAAAA": RegionData("City", 44444, False, inclusion_rule=bw2_backport),
+    # "AAAAAAAAAAAAAAAAAAAAAA": RegionData("City", 44444, False, inclusion_rule=bw2_backport),
+    # "AAAAAAAAAAAAAAAAAAAAAA": RegionData("City", 44444, False, inclusion_rule=bw2_backport),
+    # "AAAAAAAAAAAAAAAAAAAAAA": RegionData("City", 44444, False, inclusion_rule=bw2_backport),
+    # "AAAAAAAAAAAAAAAAAAAAAA": RegionData("City", 44444, False, inclusion_rule=bw2_backport),
 }

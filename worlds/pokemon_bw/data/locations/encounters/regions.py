@@ -1,4 +1,5 @@
 from ... import EncounterRegionData
+from ..rules import bw2_backport
 
 region_list: dict[str, EncounterRegionData] = {
     "StCity": EncounterRegionData(0, False, methods=("S", "SR", "F", "FR", )),
@@ -149,6 +150,18 @@ region_list: dict[str, EncounterRegionData] = {
     "r18": EncounterRegionData(109, False, methods=("G", "DG", "RG", "S", "SR", "F", "FR", )),
     "UnTown": EncounterRegionData(110, False, methods=("S", "SR", "F", "FR", )),
     "r17": EncounterRegionData(111, False, methods=("S", "SR", "F", "FR", )),
+    "AsCity": EncounterRegionData(112, False, methods=("S", "SR", "F", "FR", ), inclusion_rule=bw2_backport, is_bw2=True),
+    "r19": EncounterRegionData(113, False, methods=("G", "RG", "S", "SR", "F", "FR", ), inclusion_rule=bw2_backport, is_bw2=True),
+    "r20": EncounterRegionData(114, True,
+                               spring_methods=("G", "DG", "RG", "S", "SR", "F", "FR", ),
+                               summer_methods=("G", "DG", "RG", "S", "SR", "F", "FR", ),
+                               autumn_methods=("G", "DG", "RG", "S", "SR", "F", "FR", ),
+                               winter_methods=("G", "DG", "RG", "S", "SR", "F", "FR", ), inclusion_rule=bw2_backport, is_bw2=True),
+    "FlRanch": EncounterRegionData(115, False, methods=("G", "RG", "S", "SR", "F", "FR", ), inclusion_rule=bw2_backport, is_bw2=True),
+    "ViCity": EncounterRegionData(116, False, methods=("S", "SR", "F", "FR", ), inclusion_rule=bw2_backport, is_bw2=True),
+    "ViComp (O)": EncounterRegionData(117, False, methods=("G", "RG", "S", "SR", "F", "FR", ), inclusion_rule=bw2_backport, is_bw2=True),
+    "ViComp (I)": EncounterRegionData(118, False, methods=("G", "DG", "RG", ), inclusion_rule=bw2_backport, is_bw2=True),
+    "NatPres": EncounterRegionData(119, False, methods=("G", "DG", "RG", "S", "SR", "F", "FR", ), inclusion_rule=bw2_backport, is_bw2=True),
 }
 
 method_by_slot = ({i: "G" for i in range(12)} | {i: "DG" for i in range(12, 24)} | {i: "RG" for i in range(24, 36)} |

@@ -52,14 +52,13 @@ def get_regions(world: "PokemonBWWorld") -> dict[str, Region]:
 
     return {
         name: Region(name, world.player, world.multiworld)
-        for name in regions.region_list
+        for name, data in regions.region_list.items() if not data.inclusion_rule or data.inclusion_rule(world)
     }
 
 
 def create_and_place_event_locations(world: "PokemonBWWorld") -> tuple[dict[str, "SpeciesEntry"], dict[tuple[str, int], "SpeciesEntry"]]:
     """Returns a dict of species that are actually catchable in this world."""
     from .generate.events import wild, static, evolutions, goal, species_tables, form_change, story, trainers
-    from .items import PokemonBWItem
     from .data.items import all_tm_hm
     from .data.pokemon import moves
 
@@ -131,6 +130,8 @@ def connect_regions(world: "PokemonBWWorld") -> None:
     from .data.locations import region_connections as gameplay_connections
 
     for connection in gameplay_connections.connections:
+        if connection.region_1 not in world.regions or connection.region_2 not in world.regions:
+            continue
         reg1 = world.regions[connection.region_1]
         reg2 = world.regions[connection.region_2]
         rule1 = world.rules_dict.get_or_add(connection.rule)

@@ -11,7 +11,7 @@ def create_encounter(world: "PokemonBWWorld") -> None:
     from ...data.trainers.pokemon import table as trainer_pokemon_table
     from ...data.trainers.data import table as trainers_table
 
-    is_dynamic = world.options.version.current_key == "dynamic"  # .current_key == ... because dynamic might not be added yet
+    is_dynamic = world.options.version == "dynamic"
     versioned_species = (
         (lambda d: d.species_white)
         if world.options.version == "white" or (is_dynamic and world.random.random() < 0.5)
@@ -24,6 +24,16 @@ def create_encounter(world: "PokemonBWWorld") -> None:
                                         data.min_level, data.max_level, data.min_level / data.max_level).build_region()
         for data in slots.table
     }
+    if "backport" in world.options.b2w2_backport:
+        versioned_bw2_species = world.random.choice(((lambda d: d.species_white), (lambda d: d.species_black)))
+        world.wild_encounter |= {
+            data.file_index: EncounterEntry(versioned_bw2_species(data),
+                                            enc_regions.region_tup_by_file_tup(data.file_index),
+                                            data.file_index, 0, data.species_black != data.species_white,
+                                            data.min_level, data.max_level,
+                                            data.min_level / data.max_level).build_region()
+            for data in slots.bw2
+        }
     world.trainer_teams = [
         TrainerPokemonEntry(data.trainer_id, data.team_number, data.species, data.level, data.gender, 0)
         for data in trainer_pokemon_table if trainers_table[data.trainer_id - 1].region

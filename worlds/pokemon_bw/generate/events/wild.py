@@ -12,6 +12,7 @@ if TYPE_CHECKING:
 
 def create(world: "PokemonBWWorld") -> dict[str, "SpeciesEntry"]:
     from ...data.locations import rules
+    from ...data.locations.encounters.regions import region_list as enc_regions
 
     catchable_species_data: dict[str, "SpeciesEntry"] = {}
     is_changeable_seasons = rules.changeable_seasons(world)
@@ -55,6 +56,8 @@ def create(world: "PokemonBWWorld") -> dict[str, "SpeciesEntry"]:
         if not is_changeable_seasons and data.encounter_region[1]:
             pass
         if is_dynamic and data.different_vanilla and not data.write & 2:
+            pass
+        if enc_regions[data.encounter_region[0]].is_bw2 and data.different_vanilla and not data.write & 2:
             pass
         else:
             species_data = world.species_entries_by_id[data.species_id]

@@ -64,6 +64,7 @@ def generate_wild(world: "PokemonBWWorld", species_checklist: SpeciesChecklist):
                 or (season_id == 1 and method not in er_data.summer_methods)
                 or (season_id == 2 and method not in er_data.autumn_methods)
                 or (season_id == 3 and method not in er_data.winter_methods)
+                or (er_data.inclusion_rule and not er_data.inclusion_rule(world))
             ):
                 logging.warning(f"Player {world.player_name} defined an Encounter Plando on a non-existent slot "
                                 f"({region}).")
