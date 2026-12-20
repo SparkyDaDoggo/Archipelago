@@ -1,14 +1,14 @@
 from typing import TYPE_CHECKING, Iterable, Literal
 from dataclasses import dataclass
 
-from ndspy.narc import NARC
-from ndspy import codeCompression
+from ...ndspy.narc import NARC
+from ...ndspy import codeCompression
 from .data import Zone, Area, Container, Entities, Matrix, MapReplace, BuildingsBundle
 from .distances import bw2_to_bw, inclinations_translate
-from .text import decode, encode, Entry
+from ..text import decode, encode
 
 if TYPE_CHECKING:
-    from ndspy.rom import NintendoDSRom
+    from ...ndspy.rom import NintendoDSRom
 
 
 @dataclass
@@ -101,10 +101,13 @@ class MapPorter:
             self.texts_dest.files.append(self.texts_source.files[old_id])
         return self.cache.text[old_id]
 
-    def port_encounters(self, old_id: int) -> int:
+    def port_encounters(self, old_id: int, dest_id: int = -1) -> int:
         if old_id not in self.cache.encounter:
-            self.cache.encounter[old_id] = len(self.encounters_dest.files)
-            self.encounters_dest.files.append(self.encounters_source.files[old_id])
+            new_id = len(self.encounters_dest.files) if dest_id == -1 else dest_id
+            self.cache.encounter[old_id] = new_id
+            while len(self.encounters_dest.files) <= new_id:
+                # These are just bytes, so no problem with repeatedly copying
+                self.encounters_dest.files.append(self.encounters_source.files[old_id])
         return self.cache.encounter[old_id]
 
     def port_cam_bounds(self, old_id: int) -> int:
@@ -229,9 +232,8 @@ class MapPorter:
 
     @staticmethod
     def fix_inclination(incl_list: list[int], index: int):
-        if incl_list[index] != 2:
-            assert incl_list[index] // 4 < len(inclinations_translate), f"Missing inclination ID {incl_list[index]}"
-            incl_list[index] = inclinations_translate[incl_list[index] // 4] * 4
+        assert incl_list[index] // 4 < len(inclinations_translate), f"Missing inclination ID {incl_list[index]}"
+        incl_list[index] = inclinations_translate[incl_list[index] // 4] * 4 + (incl_list[index] & 3)
 
     @staticmethod
     def fix_distance(dist_list: list[int], index: int):
@@ -242,9 +244,8 @@ class MapPorter:
     def fix_dist_incl(dist_list: list[int], incl_list: list[int], index: int):
         assert dist_list[index] < len(bw2_to_bw), f"Missing distance ID {dist_list[index]}"
         dist_list[index] = bw2_to_bw[dist_list[index]]
-        if incl_list[index] != 2:
-            assert incl_list[index] // 4 < len(inclinations_translate), f"Missing inclination ID {incl_list[index]}"
-            incl_list[index] = inclinations_translate[incl_list[index] // 4] * 4
+        assert incl_list[index] // 4 < len(inclinations_translate), f"Missing inclination ID {incl_list[index]}"
+        incl_list[index] = inclinations_translate[incl_list[index] // 4] * 4 + (incl_list[index] & 3)
 
     def port_chunk(self, old_id: int) -> tuple[Container, int]:
         if old_id not in self.cache.container:
@@ -341,12 +342,15 @@ class MapPorter:
         zone_2_ent.warps[warp_2].warp = warp_1
 
     def port_zone(self, zone_id: int, bgm: int = 1018, parent: int = -1, port_matrix: bool | Literal["notnull"] = False,
-                  include_map_replace: bool = True) -> tuple[Zone, int]:
+                  include_map_replace: bool = True, dest_zone_id: int = -1, dest_encounter_id: int = -1,
+                  dest_text_id: int = -1) -> tuple[Zone, int]:
         self.log(f"Porting zone {zone_id}...")
         zone = self.zones_source[zone_id].copy()
-        new_zone_id = len(self.zones_dest)
+        new_zone_id = len(self.zones_dest) if dest_zone_id == -1 else dest_zone_id
         self.cache.zone[zone_id] = new_zone_id
-        self.zones_dest.append(zone)
+        while len(self.zones_dest) <= new_zone_id:
+            # Let's put in the same zone instance every time because I hope I won't screw it up idk
+            self.zones_dest.append(zone)
 
         # zone.map_type unchanged
         zone.npc_info_cache = 16
@@ -360,12 +364,12 @@ class MapPorter:
             else self.port_matrix(zone.matrix, include_map_replace)
         zone.scripts = 114
         zone.init_scripts = 115
-        zone.text = self.port_texts(zone.text)
+        zone.text = self.port_texts(zone.text) if dest_text_id == -1 else dest_text_id
         zone.bgm_spring = bgm
         zone.bgm_summer = bgm
         zone.bgm_autumn = bgm
         zone.bgm_winter = bgm
-        zone.encounter = self.port_encounters(zone.encounter) if zone.encounter != 0x1FFF else 0x1FFF
+        zone.encounter = self.port_encounters(zone.encounter, dest_encounter_id) if zone.encounter != 0x1FFF else 0x1FFF
         zone.unknown = 0 if zone.encounter != 0x1FFF else 7
         zone.entities = self.port_entities_fix_warps(zone.entities, new_zone_id)
         zone.parent_zone = parent if parent != -1 else new_zone_id
@@ -429,7 +433,7 @@ class MapPorter:
                     if b_property.id in mapper[zone.area]:
                         b_property.id = mapper[zone.area][b_property.id]
 
-    def write(self):
+    def write(self, files_dump: dict[str, bytes | bytearray]):
         self.log("Start writing to destination ROM instance...")
         arm9 = bytearray(codeCompression.decompress(self.dest.arm9))
         self.log("Decompressed arm9")
@@ -438,12 +442,13 @@ class MapPorter:
         else:
             arm9[0x100b0:0x100b2] = len(self.areas_dest).to_bytes(2, "little")
         self.log("Fixed area count")
-        arm9 = bytearray(codeCompression.compress(arm9, True))
+        arm9 = bytearray(codeCompression.compress(arm9, True))  # TODO use a global arm9 object that is then recompressed only once
         self.log("Compressed arm9")
         arm9[0xfc4:0xfc7] = (len(arm9) + 0x4000).to_bytes(3, "little")
         self.log("Fixed arm9 length")
         self.dest.arm9 = bytes(arm9)
         self.log("Fixed arm9")
+        files_dump["arm9"] = self.dest.arm9
 
         system_texts_source = NARC(self.source.getFileByName("a/0/0/2"))
         system_texts_dest = NARC(self.dest.getFileByName("a/0/0/2"))
@@ -451,8 +456,10 @@ class MapPorter:
         locname_text_dest = decode(system_texts_dest.files[89])
         locname_text_dest[0].extend(locname_text_src[0][len(locname_text_dest):])
         system_texts_dest.files[89] = encode(locname_text_dest)
-        self.dest.setFileByName("a/0/0/2", system_texts_dest.save())
+        system_texts = system_texts_dest.save()
+        self.dest.setFileByName("a/0/0/2", system_texts)
         self.log("Extended location names")
+        files_dump["a002"] = system_texts
 
         self.zones_narc_dest.files[0] = b''.join(zone.to_bytes() for zone in self.zones_dest)
         self.mapreplace_narc_dest.files[0] = b''.join(mapreplace.to_bytes() for mapreplace in self.mapreplace_dest)
@@ -470,22 +477,40 @@ class MapPorter:
             self.building_bundle_int_dest.files[bb_int_id] = bb_int.to_bytes()
         self.log("Compiled structures")
 
-        self.dest.setFileByName("a/0/1/2", self.zones_narc_dest.save())
+        self.dest.setFileByName("a/0/1/2", (last_file := self.zones_narc_dest.save()))
+        files_dump["a012"] = last_file
         self.dest.setFileByName("a/0/1/3", areas_dest)
-        self.dest.setFileByName("a/0/0/8", self.containers_dest.save())
-        self.dest.setFileByName("a/0/0/9", self.matrices_dest.save())
-        self.dest.setFileByName("a/0/1/0", self.mapreplace_narc_dest.save())
-        self.dest.setFileByName("a/0/0/3", self.texts_dest.save())
-        self.dest.setFileByName("a/1/2/6", self.encounters_dest.save())
-        self.dest.setFileByName("a/1/2/5", self.entities_files_dest.save())
-        self.dest.setFileByName("a/1/0/8", self.cam_boundaries_dest.save())
-        self.dest.setFileByName("a/0/6/0", self.cam_dest.save())
-        self.dest.setFileByName("a/1/7/6", self.building_text_ext_dest.save())
-        self.dest.setFileByName("a/1/7/7", self.building_text_int_dest.save())
-        self.dest.setFileByName("a/2/2/9", self.building_bundle_ext_dest.save())
-        self.dest.setFileByName("a/2/3/0", self.building_bundle_int_dest.save())
-        self.dest.setFileByName("a/0/1/4", self.textures_dest.save())
-        self.dest.setFileByName("a/0/6/9", self.animations_dest.save())
-        self.dest.setFileByName("a/0/7/0", self.frames_dest.save())
-        self.dest.setFileByName("a/0/6/1", self.lights_dest.save())
+        files_dump["a013"] = areas_dest
+        self.dest.setFileByName("a/0/0/8", (last_file := self.containers_dest.save()))
+        files_dump["a008"] = last_file
+        self.dest.setFileByName("a/0/0/9", (last_file := self.matrices_dest.save()))
+        files_dump["a009"] = last_file
+        self.dest.setFileByName("a/0/1/0", (last_file := self.mapreplace_narc_dest.save()))
+        files_dump["a010"] = last_file
+        self.dest.setFileByName("a/0/0/3", (last_file := self.texts_dest.save()))
+        files_dump["a003"] = last_file
+        self.dest.setFileByName("a/1/2/6", (last_file := self.encounters_dest.save()))
+        files_dump["a126"] = last_file
+        self.dest.setFileByName("a/1/2/5", (last_file := self.entities_files_dest.save()))
+        files_dump["a125"] = last_file
+        self.dest.setFileByName("a/1/0/8", (last_file := self.cam_boundaries_dest.save()))
+        files_dump["a108"] = last_file
+        self.dest.setFileByName("a/0/6/0", (last_file := self.cam_dest.save()))
+        files_dump["a060"] = last_file
+        self.dest.setFileByName("a/1/7/6", (last_file := self.building_text_ext_dest.save()))
+        files_dump["a176"] = last_file
+        self.dest.setFileByName("a/1/7/7", (last_file := self.building_text_int_dest.save()))
+        files_dump["a177"] = last_file
+        self.dest.setFileByName("a/2/2/9", (last_file := self.building_bundle_ext_dest.save()))
+        files_dump["a229"] = last_file
+        self.dest.setFileByName("a/2/3/0", (last_file := self.building_bundle_int_dest.save()))
+        files_dump["a230"] = last_file
+        self.dest.setFileByName("a/0/1/4", (last_file := self.textures_dest.save()))
+        files_dump["a014"] = last_file
+        self.dest.setFileByName("a/0/6/9", (last_file := self.animations_dest.save()))
+        files_dump["a069"] = last_file
+        self.dest.setFileByName("a/0/7/0", (last_file := self.frames_dest.save()))
+        files_dump["a070"] = last_file
+        self.dest.setFileByName("a/0/6/1", (last_file := self.lights_dest.save()))
+        files_dump["a061"] = last_file
         self.log("Done with writing to ROM instance")
