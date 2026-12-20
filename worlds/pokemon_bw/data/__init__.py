@@ -192,9 +192,9 @@ class TrainerData(NamedTuple):
     held_items: bool
     unique_moves: bool
     pokemon_entry_length: int
-    gym: tuple[str, str, bool] | None
+    gym: tuple[str, str, bool] | None = None
     """(City name (without the "City") or "League", vanilla type, is leader)"""
-    rival: int
+    rival: int = 0
     """0 no rival, 1-3 Bianca, 4-6 Cheren, 7 N
     rival order is Snivy/Tepig/Oshawott chosen by player"""
     do_not_adjust: bool = False
