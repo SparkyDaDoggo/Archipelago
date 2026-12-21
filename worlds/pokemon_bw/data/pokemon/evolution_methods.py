@@ -82,9 +82,9 @@ methods: dict[str, EvolutionMethodData] = {
     "Stone": EvolutionMethodData(8, False, 51, True, item_evo),
     "Stone male": EvolutionMethodData(17, False, 50, True, item_evo),  # Repeatable encounters, including static, are ensured
     "Stone female": EvolutionMethodData(18, False, 50, True, item_evo),  # Repeatable encounters, including static, are ensured
-    "Friendship": EvolutionMethodData(1, False, 13, False, lambda v, s, w: has_access_friendship_checker),  # Artificial logic because there's the friendship checker
-    "Friendship (Day)": EvolutionMethodData(2, False, 11, False, lambda v, s, w: has_access_friendship_checker),  # Only in plando
-    "Friendship (Night)": EvolutionMethodData(3, False, 12, False, lambda v, s, w: has_access_friendship_checker),  # Only in plando
+    "Friendship": EvolutionMethodData(1, False, 13, False, lambda v, s, w: has_access_friendship_npcs),  # Artificial logic because there's the friendship checker
+    "Friendship (Day)": EvolutionMethodData(2, False, 11, False, lambda v, s, w: has_access_friendship_npcs),  # Only in plando
+    "Friendship (Night)": EvolutionMethodData(3, False, 12, False, lambda v, s, w: has_access_friendship_npcs),  # Only in plando
     "Trade": EvolutionMethodData(5, False, 54, False, None),  # Only in plando
     "Trade with item": EvolutionMethodData(6, False, 52, True, item_evo),  # Only in plando
     "Trade Karrablast Shelmet": EvolutionMethodData(7, False, 53, False, None),  # Only in plando

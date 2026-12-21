@@ -212,7 +212,10 @@ has_access_magnetic_area: ExtendedRule = lambda state, world: state.has("[Event]
 has_access_moss_rock: ExtendedRule = lambda state, world: state.has("[Event] Moss Rock", world.player)
 has_access_ice_rock: ExtendedRule = lambda state, world: state.has("[Event] Ice Rock", world.player)
 has_access_move_relearner: ExtendedRule = lambda state, world: state.has("[Event] Access to move relearner", world.player)
-has_access_friendship_checker: ExtendedRule = lambda state, world: state.has("[Event] Access to friendship checker", world.player)
+has_access_friendship_npcs: ExtendedRule = lambda state, world: (
+    state.has("[Event] Access to massage lady", world.player) and
+    state.has_any(("[Event] Access to friendship checker Nacrene", "[Event] Access to friendship checker Icirrus"), world.player)
+)
 has_access_castelia_evo_items: ExtendedRule = lambda state, world: state.has("[Event] Castelia evo items", world.player)
 has_access_chargestone_evo_items: ExtendedRule = lambda state, world: state.has("[Event] Chargestone evo items", world.player)
 has_access_twist_evo_items: ExtendedRule = lambda state, world: state.has("[Event] Twist Mountain evo items", world.player)
