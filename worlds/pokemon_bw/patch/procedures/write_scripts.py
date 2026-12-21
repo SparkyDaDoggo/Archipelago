@@ -380,7 +380,7 @@ def patch(rom: NintendoDSRom, world_package: str, bw_patch_instance: "PokemonBWP
             assert line[0] == "WorkSet" and line[1] == 0x8000
             line[2] = hidden_disabled_ids[i]
 
-    if opt["randomize_hidden_items"] == "force_require_dowsing_mchn":
+    if opt["randomize_hidden_items"] == "force_dowsing_mchn":
         hidden_seq0_addr = hidden_items_scripts.find_label(hidden_items_scripts.script_links[0])
         hidden_rout0_call = hidden_items_scripts.lines[hidden_seq0_addr + 5].parts
         assert hidden_rout0_call[0] == "VMCall"

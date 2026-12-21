@@ -161,8 +161,8 @@ class RandomizeHiddenItems(Choice):
     - **Soft require Dowsing Mchn** - Adds them as locations and adds the
         Dowsing Machine as a logical requirement. However, they can still be
         picked up without it.
-    - **Force require Dowsing Mchn** - Like **Soft require Dowsing Mchn**, but
-        the items cannot be picked up without the Dowsing Machine.
+    - **Force Dowsing Mchn** - Like **Soft require Dowsing Mchn**, but the
+        items cannot be picked up without the Dowsing Machine.
 
     If **Season Control** is set to **vanilla**, season-dependent hidden items
     will be disabled regardless of this option.
@@ -172,7 +172,7 @@ class RandomizeHiddenItems(Choice):
     option_shuffle = 0
     option_randomize = 1
     option_soft_require_dowsing_mchn = 2
-    option_force_require_dowsing_mchn = 3
+    option_force_dowsing_mchn = 3
     default = 2
 
 

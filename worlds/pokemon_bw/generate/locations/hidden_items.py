@@ -21,7 +21,7 @@ def create(world: "PokemonBWWorld") -> None:
     season = world.options.season_control
     dowsing_machine_rule: "AccessRule" = lambda state: state.has_any(("Dowsing Machine", "Out of logic"), world.player)
     need_dowsing = (world.options.randomize_hidden_items == "soft_require_dowsing_mchn" or
-                    world.options.randomize_hidden_items == "force_require_dowsing_mchn")
+                    world.options.randomize_hidden_items == "force_dowsing_mchn")
     items = [""] * 177
 
     if opt == "shuffle":
