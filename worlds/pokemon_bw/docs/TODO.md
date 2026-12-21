@@ -6,28 +6,20 @@ for main branch:
 - battle girl on tubeline bridge disappears when black empoleons are there
 - dex syncing between clients playing the same slot
 - palex report of mesprit being caught but never put into datastorage for tracker
-- meloetta pirouette also sets form flag for aria form
+- wild pokémon with forms apparently check all forms immediately?
 - encounter plando has conflicts with slots merging modifiers
 - wild rando copy slots should not take from head, but instead the head and any plando'd slot should write the species into the group
 - encounter plando multiple maps and methods at once to reduce boilerplate in yaml
+- does encounter plando check off from species checklist?
+- dexsanitysanity location groups contain single characters
+- fuzz it from time to time again
+- set bw2 backport flag to 0
 
 apworld
-- cheren on route 4 logic is missing gym defeat requirement
-- bianca in castelia gate logic is missing gym defeat requirement
-- cheren on route 5 logic is missing gym defeat requirement
-- cheren on route 10 logic is missing gym defeat requirement
-- cheren on TwMntn Entrance logic is missing gym defeat requirement
-- dreamyard plasma grunts logic is missing plasma fight event requirement, which itself is missing door-shuffle dependant fennel event
-- driftveil bianca item is missing the IF(shuffled_doors, ...)
-- rework sphere scaling
-- region connections rework
 - Expand plugins to client
 - Proper plugin options
 - import plugin packages and classes while the main apworld itself is getting imported
 - Proper patching cache, which is also provided to plugins
-- encounter logic rework using logicmixin
-- BW2 maps backport
-- improve patching system with caching
 - Make map-related names consistent across all parts of the apworld
 - Customize roadblocks and overworld
   - Enabling/Disabling all roadblocks
@@ -41,22 +33,17 @@ apworld
 
 rom
 - re-enable bianca walk in Nuvema cutscene
-- remove victini shiny lock
 - waking up the desert resort statues says "It was a Darmanitan" -> Change to actual pokemon name
 - relic castle worker that sends you back down to sand filled room once you reached that at least once
 
 both
+- script commands:
+  - CMD_25a has 5 params and is map change but with rail coords
 - Decrease trainer eyesight
 - Trade pokémon randomization
 - Insert code into AP menu hook, that waits for a variable being set to a script id and execute that script id
   - keep executing while id in variable, the script itself needs to remove it
   - used for receiving items, deathlinks, traps
-- Disable certain location groups
-  - Hidden items (only filler)
-  - Field items (will put all min_once items into them and, if there's still some space, other fillers)
-  - Abyssal Ruins (only filler)
-  - Trainer prizes (only filler)
-  - Excluded locations (always enabled, only filler)
 
 # Not urgent
 

@@ -1,10 +1,35 @@
 # Changelog
 Versions are sorted in ascending order, i.e. the most recent changes are at the top.
 
-## 0.5.0: TBD
+## 0.5.0: TBD ("Back From The Future" if roadblock customization isn't included, otherwise "The Roads and Blocks Update")
 
-- Added `Gendersanity`, `Gendercountsanity`, `Shinygendersanity`, and `Shinygendercountsanity` options
+### Content and QoL
+- Added the `Gendersanity`, `Gendercountsanity`, `Shinygendersanity`, and `Shinygendercountsanity` options
   - All of them are locked behind the `Dexsanitysanity` plugin
+- Added the `B2W2 Backport` option
+  - Only ports maps and encounter tables from B2W2 into BW
+  - Only the southwest maps and the Nature Preserve are ported back for now
+  - Requires a Black 2 or White 2 ROM
+    - English and German ROMs are compatible, other languages need to be tested
+- Added the `Randomize Overworld Items` option, with the choices `disable`, `randomize`, and `no_abyssal_ruins`
+  - Season-dependent overworld items will be automatically disabled if `Season Control` is set to `vanilla`
+- Added the `Randomize Hidden Items` option, with the choices `disable`, `randomize`, 
+  `soft_require_dowsing_mchn`, and `fore_require_dowsing_mchn`
+  - Season-dependent hidden items will be automatically disabled if `Season Control` is set to `vanilla`
+  - The script changes for `force_dowsing_mchn` were adapted from the Extra Logic plugin (@RadisNoir7)
+
+### Bug fixes and technical stuff
+- Regions connections rework
+- Added map editing system
+- Reworked encounter logic
+- Reduced some boilerplate code regarding event and location creation
+- Reworked sphere-based level scaling to actually account for some trainers being accessible in later spheres 
+  than the region they're placed in
+- Removed trade logic, thereby also removing the `Consider trades` modifier from `Modify Logic`
+- Fixed small logic errors in various places
+- Made the `Global/Dungeon 1 to 1` modifiers in wild rando fall back to `Area 1 to 1` if they are not allowed
+- Added the massage lady in Castelia City as a logical requirement for friendship evolutions
+- Added the friendship checking NPC in Icirrus City's Pokémon Fan Club as an alternative for friendship evolutions logic
 
 ### Is this version compatible with older multiworld slots and save files?
 No

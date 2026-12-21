@@ -156,15 +156,10 @@ resulted in that not really being followed, so it was changed to "whatever I wan
   - Hidden items (only filler)
   - Field items (will put all min_once items into them and, if there's still some space, other fillers)
   - Abyssal Ruins (only filler)
-  - Trainer prizes (only filler)
-  - Excluded locations (always enabled, only filler)
 - BW2 maps backport
   - More encounter maps+slots
-  - More Visitsanity locations
-  - More connections for Door Shuffle
-  - More static encounters
-  - Altered logic in some places
   - Requires BW2 ROM while patching
+- Dowsing Machine as a forced requirement for hidden items
 
 ### Required for 1.0.0
 
@@ -197,14 +192,18 @@ resulted in that not really being followed, so it was changed to "whatever I wan
   - Static pokémon plando
   - Adjust encounters (like Adjust levels, but with species, based on base stats, mostly just devolve)
   - Synced encounter tables
-  - More encounter tables using behavior+flags editing
+  - More encounter tables and seasons using behavior+flags editing
   - Ingame options (things changeable in PC, moving Experience modifier here)
-    - Season control (only when vanilla or changeable, not randomized)
-- Dowsing Machine as a hard requirement for hidden items (with option)
+  - Randomize trainer prizes
 - Reducing encounter slots in Modify Encounter Rates
+- Merging seasonal tables into season-independent tables when season control is vanilla
 - Xtransceiver being required to see certain story sequences (with some of them giving items)
   - Also, dynamic Xtransceiver item that automatically adds the correctly gendered version to the game
 - Castelia badge info NPC giving hints to in which game the badges are
+- Expanding BW2 Backport
+  - More new maps
+  - Updating existing maps
+  - Altered logic in some maps
 
 ## Post-1.0.0 stuff
 
@@ -218,13 +217,17 @@ resulted in that not really being followed, so it was changed to "whatever I wan
   - Move data randomization
     - Move names
     - TM/HM content
-  - Trashsanity
-    - Option to randomly add trash cans at random places
-  - MetLocationsanity
-  - Visitsanity
-  - TMHMsanity
-  - TMHMCountsanity
-  - TVsanity
+  - More sanities:
+    - Trashsanity
+      - Option to randomly add trash cans at random places
+    - MetLocationsanity
+    - Visitsanity
+    - TMHMsanity
+    - TMHMCountsanity
+    - TVsanity
+    - Entralinksanity
+      - Receiving certain amounts of pass orbs spawns pokémon into the entra forest
+      - Catching those pokémon grants location checks (independent of Dexsanity)
   - Fairy type
   - Levelup curve modifier
   - Door shuffle
@@ -236,6 +239,7 @@ resulted in that not really being followed, so it was changed to "whatever I wan
     - Types
     - Berry fields
     - Spinning puzzles
+    - New statics on BW2 maps
   - Free fly destination
   - Trainer randomization (i.e. what trainer you're actually battling against)
     - With plando capabilities
@@ -245,7 +249,13 @@ resulted in that not really being followed, so it was changed to "whatever I wan
     - Maybe make it a part of Boss Fight Plando
   - DeathLink
   - Wonder trade
-  - Multiworld gift Pokémon
+  - Multiworld gift Pokémon, custom option
+    - simple number for random species of that amount
+    - "themed webhost" for same amount as worlds (without own) using the world's webhost theme
+    - "themed game" for picking a species based on the name of the world
+    - "themed player" for picking based on player name
+    - list of dex numbers or species names for custom list
+    - adding "mystery" to themed choices, as a list entry, or making the simple number a string with "mystery" included makes the species being given as eggs (+ item name)
   - Phenomena activation (vanilla, any badge, Striaton Gym, always)
   - BGM randomization
   - Cutscenes shortening
@@ -256,8 +266,9 @@ resulted in that not really being followed, so it was changed to "whatever I wan
     - Animated pokémon
   - Higher chance of encountering uncaught species
   - Multiple encounter rates tables
-  - Rivals goal
-  - Trash hunt goal
+  - More goals:
+    - Rivals goal
+    - Trash hunt goal
   - Many QoL things that require assembly to make them toggleable
 - Offline singleplayer
   - i.e. generating a single world will produce a romhack playable without connecting to a server

@@ -19,6 +19,7 @@ while still using the well-known grid-based movement mechanics and battle UI.
 - [Features roadmap](roadmap.md)
 - [Various options guides](options%20guides.md)
   - Including `Encounter Plando`, `Modify Encounter Rates`, etc.
+- [B2W2 Backport maps](b2w2_backport.md)
 
 ## Known bugs (might be outdated)
 
