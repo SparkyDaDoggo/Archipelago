@@ -55,4 +55,6 @@ class PermissionFix(NamedTuple):
     (int, False, int, int) for matrix ID and coordinates
     (int, True, int, int) for zone ID and coordinates"""
     value_source: int | tuple[int, int]  # Direct value or copying from another tile on the same chunk
-    dest: Iterable[tuple[int, int]]
+    dest: Iterable[tuple[int, int] | tuple[int, int, int, int]]
+    """(x, y) for single tile
+    (topleftx, toplefty, downrightx, downrighty) for rectangle to fill"""

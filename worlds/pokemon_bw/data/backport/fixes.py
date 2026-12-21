@@ -12,9 +12,9 @@ warp_fixes: list[WarpFix] = [
 ]
 
 perms_fixes: list[PermissionFix] = [
-    PermissionFix(0, ("inclinations", "distances"), (0, False, 8, 24), (9, 12), ((9, 11), (9, 10), )),  # Route 20 stairs
-    PermissionFix(0, ("inclinations", "distances"), (0, False, 8, 24), (8, 12), ((8, 11), (8, 10), )),
-    PermissionFix(0, ("inclinations", "distances"), (0, False, 8, 24), (10, 12), ((10, 11), (10, 10), )),
+    PermissionFix(0, ("inclinations", "distances"), (0, False, 8, 24), (9, 12), ((9, 10, 9, 11), )),  # Route 20 stairs
+    PermissionFix(0, ("inclinations", "distances"), (0, False, 8, 24), (8, 12), ((8, 10, 8, 11), )),
+    PermissionFix(0, ("inclinations", "distances"), (0, False, 8, 24), (10, 12), ((10, 10, 10, 11), )),
     # PermissionFix(("inclinations", "distances"), (00000, 00000, 00000), (00000, 00000), ((00000, 00000), (00000, 00000), )),
     # PermissionFix(("inclinations", "distances"), (00000, 00000, 00000), (00000, 00000), ((00000, 00000), (00000, 00000), )),
     # PermissionFix(("inclinations", "distances"), (00000, 00000, 00000), (00000, 00000), ((00000, 00000), (00000, 00000), )),

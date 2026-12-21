@@ -65,13 +65,19 @@ def patch(rom: NintendoDSRom, world_package: str, bw_patch_instance: "PokemonBWP
         if chunk_id not in porter.containers_obj_dest:
             porter.containers_obj_dest[chunk_id] = Container.from_bytes(porter.containers_dest.files[chunk_id])
         chunk_obj = porter.containers_obj_dest[chunk_id]
+        width = chunk_obj.permissions[perm_fix.perms].width
         for tab in perm_fix.table:
             table = getattr(chunk_obj.permissions[perm_fix.perms], tab)
             value = perm_fix.value_source
             if isinstance(value, tuple):
-                value = table[value[1] * chunk_obj.permissions[perm_fix.perms].width + value[0]]
-            for destx, desty in perm_fix.dest:
-                table[desty * chunk_obj.permissions[perm_fix.perms].width + destx] = value
+                value = table[value[1] * width + value[0]]
+            for dest_range in perm_fix.dest:
+                if len(dest_range) == 2:
+                    table[dest_range[1] * width + dest_range[0]] = value
+                else:
+                    for y in range(dest_range[1], dest_range[3] + 1):
+                        for x in range(dest_range[0], dest_range[2] + 1):
+                            table[y * width + x] = value
     for npc in new_npc:
         entities_id = porter.zones_dest[npc.zone].entities
         if entities_id not in porter.entities_obj_dest:

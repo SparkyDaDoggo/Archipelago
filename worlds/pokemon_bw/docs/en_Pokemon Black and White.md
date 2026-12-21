@@ -26,6 +26,7 @@ while still using the well-known grid-based movement mechanics and battle UI.
   - Certain overworld item balls on route 13 don't disappear after pickup
   - Randomizing the seasons will show the vanilla season at the start of the game, 
     but switch to the correct one upon leaving the house
+  - Corners of slopes on backported B2W2 maps cannot be walked onto
 
 ## FAQ (kinda)
 
