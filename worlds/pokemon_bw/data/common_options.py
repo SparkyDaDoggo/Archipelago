@@ -35,16 +35,27 @@ class AssembleToggles(FreezeValidKeys):
     def __new__(mcs, name: str, bases: tuple[type, ...], attrs: dict[str, Any]):
         toggles: list[tuple[str, tuple[bool, str] | bool]] = [(key[3:], value) for key, value in attrs.items()
                                                               if key.startswith("is_")]
+        hidden_toggles: list[tuple[str, tuple[bool, str] | bool]] = [(key[4:], value) for key, value in attrs.items()
+                                                                     if key.startswith("_is_")]
         for i in range(len(toggles)):
             if not isinstance(toggles[i][1], tuple):
                 toggles[i] = toggles[i][0], (toggles[i][1], toggles[i][0].replace("_", " ").capitalize())
+        for i in range(len(hidden_toggles)):
+            if not isinstance(hidden_toggles[i][1], tuple):
+                hidden_toggles[i] = hidden_toggles[i][0], (hidden_toggles[i][1],
+                                                           hidden_toggles[i][0].replace("_", " ").capitalize())
         toggles: list[tuple[str, tuple[bool, str]]]
+        hidden_toggles: list[tuple[str, tuple[bool, str]]]
         attrs["_toggles"] = toggles
+        attrs["_h_toggles"] = hidden_toggles
         attrs["valid_keys"] = attrs["valid_keys"] if "valid_keys" in attrs else []
         attrs["default"] = attrs["default"] if "default" in attrs and isinstance(attrs["default"], list) else []
         for key, data in toggles:
             if data[1] not in attrs["valid_keys"]:
                 attrs["valid_keys"].append(data[1])
+            if data[0] and data[1] not in attrs["default"]:
+                attrs["default"].append(data[1])
+        for key, data in hidden_toggles:
             if data[0] and data[1] not in attrs["default"]:
                 attrs["default"].append(data[1])
         cls = super().__new__(mcs, name, bases, attrs)
@@ -55,6 +66,7 @@ class ToggleSet(OptionSet, metaclass=AssembleToggles):
     valid_keys_casefold = True
     auto_add_if_any: str | None = None
     _toggles: list[tuple[str, tuple[bool, str]]]
+    _h_toggles: list[tuple[str, tuple[bool, str]]]
     aliases_convert: list[tuple[str, str]] = []
     ignore_deprecated: list[str] = []
 
@@ -72,6 +84,8 @@ class ToggleSet(OptionSet, metaclass=AssembleToggles):
             self.value.add(self.auto_add_if_any.casefold())
         for key, data in self._toggles:
             setattr(self, "is_"+key, data[1].casefold() in self.value)
+        for key, data in self._h_toggles:
+            setattr(self, "_is_"+key, data[1].casefold() in self.value)
 
     def __contains__(self, item: str):
         return item.casefold() in self.value
@@ -90,7 +104,9 @@ class ToggleSet(OptionSet, metaclass=AssembleToggles):
     def verify_keys(self) -> None:
         if self.valid_keys:
             dataset = set(word.casefold() for word in self.value)
-            extra = dataset - set(key.casefold() for key in self._valid_keys)
+            extra = (dataset -
+                     set(key.casefold() for key in self._valid_keys) -
+                     set(data[1].casefold() for key, data in self._h_toggles))
             if extra:
                 raise OptionError(
                     f"Found unexpected key {', '.join(extra)} in {getattr(self, 'display_name', self)}. "

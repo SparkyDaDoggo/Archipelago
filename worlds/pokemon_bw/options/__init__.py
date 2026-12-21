@@ -22,6 +22,7 @@ from ..data.common_options import ToggleSet, resolve_nested_random
 
 if typing.TYPE_CHECKING:
     from worlds.AutoWorld import World
+    from .. import PokemonBWWorld
 
 
 # Order of Option classes being rendered on the WebHost
@@ -123,6 +124,56 @@ class Goal(Choice):
     @property
     def current_key(self) -> str | list[str]:
         return self.name_lookup[self.value] if isinstance(self.value, int) else self.value
+
+
+class RandomizeOverworldItems(Choice):
+    """
+    Adds overworld item balls as locations to the multiworld.
+
+    - **Shuffle** - Removes them from the multiworld and instead puts random
+        filler items into them.
+    - **Randomize** - Adds them as normal locations that can contain any item.
+    - **No Abyssal Ruins** - Removes item balls in the Abyssal Ruins from the
+        multiworld, but adds all other item balls as locations.
+
+    There is a list of items that are always put at least (and - based on other
+    options - sometimes only) once to the item pool, e.g. evolution stones and
+    competitive items. By setting this to **Disable**, those items are put into
+    random item balls instead of the multiworld item pool.
+    If **Season Control** is set to **vanilla**, season-dependent item balls
+    will be disabled regardless of this option.
+    """
+    # TODO Once door shuffle is implemented, also mention that as not removing some seasonal items anymore
+    display_name = "Randomize Overworld Items"
+    option_shuffle = 0
+    option_randomize = 1
+    option_no_abyssal_ruins = 2
+    default = 1
+
+
+class RandomizeHiddenItems(Choice):
+    """
+    Adds hidden items as locations to the multiworld.
+
+    - **Shuffle** - Removes them from the multiworld and instead puts random
+        filler items into them.
+    - **Randomize** - Adds them as normal locations that can contain any item.
+    - **Soft require Dowsing Mchn** - Adds them as locations and adds the
+        Dowsing Machine as a logical requirement. However, they can still be
+        picked up without it.
+    - **Force require Dowsing Mchn** - Like **Soft require Dowsing Mchn**, but
+        the items cannot be picked up without the Dowsing Machine.
+
+    If **Season Control** is set to **vanilla**, season-dependent hidden items
+    will be disabled regardless of this option.
+    """
+    # TODO Once door shuffle is implemented, also mention that as not removing some seasonal items anymore
+    display_name = "Randomize Hidden Items"
+    option_shuffle = 0
+    option_randomize = 1
+    option_soft_require_dowsing_mchn = 2
+    option_force_require_dowsing_mchn = 3
+    default = 2
 
 
 class ShuffleBadgeRewards(Choice):
@@ -631,6 +682,8 @@ class B2W2Backport(FreeText):
     requires an additional ROM.
 
     Currently, only parts of the B2W2-exclusive maps are ported over.
+    See the B2W2 Backport maps document (linked on the game info
+    page) for a list of all ported maps.
     More content will be added in the future.
     """
     display_name = "B2W2 Backport"
@@ -783,7 +836,7 @@ class ModifyLogic(ToggleSet):
         are randomized with the **Every level** modifier.
     """
     display_name = "Modify Logic"
-    is_require_dowsing = True, "Require Dowsing Machine"
+    _is_require_dowsing = True, "Require Dowsing Machine"
     is_require_flash = True
     is_consider_evos = True, "Consider evolutions"
     is_consider_static = True, "Consider static pokemon"
@@ -968,6 +1021,13 @@ class ReusableTMs(Choice):
         return super().get_option_name(value)
 
 
+def fix_deprecated(world: "PokemonBWWorld"):
+    opt = world.options
+    if opt.randomize_hidden_items == RandomizeHiddenItems.default:
+        if not opt.modify_logic._is_require_dowsing:
+            opt.randomize_hidden_items = RandomizeHiddenItems.option_randomize
+
+
 @dataclass
 class PokemonBWOptions(PerGameCommonOptions):
     # General
@@ -1009,6 +1069,8 @@ class PokemonBWOptions(PerGameCommonOptions):
     move_data_plando: MoveDataPlando
 
     # Items, locations, and progression
+    randomize_overworld_items: RandomizeOverworldItems
+    randomize_hidden_items: RandomizeHiddenItems
     shuffle_badges: ShuffleBadgeRewards
     shuffle_tm_hm: ShuffleTMRewards
     # shuffle_roadblock_reqs: ShuffleRoadblockReqs

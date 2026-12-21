@@ -33,6 +33,8 @@ option_groups = [
         MoveDataPlando,
     ]),
     OptionGroup("Items, locations, and progression", [
+        RandomizeOverworldItems,
+        RandomizeHiddenItems,
         ShuffleBadgeRewards,
         ShuffleTMRewards,
         Dexsanity,
@@ -54,6 +56,8 @@ option_groups = [
         ModifyItemPool,
         ModifyLogic,
         FillerItemsBlacklist,
+        ReplaceEvoMethods,
+        B2W2Backport,
     ]),
     OptionGroup("Miscellaneous", [
         AdjustLevels,
@@ -61,7 +65,6 @@ option_groups = [
         ModifyEncounterRates,
         ExpMultiplier,
         AllPokemonSeen,
-        ReplaceEvoMethods,
         MasterBallSeller,
         # StartInventoryPool, not allowed in new option group
         FunnyDialog,

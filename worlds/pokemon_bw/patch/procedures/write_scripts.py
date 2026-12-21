@@ -1,3 +1,4 @@
+import zipfile
 from typing import TYPE_CHECKING
 
 import orjson
@@ -7,6 +8,19 @@ from ...ndspy.narc import NARC
 
 if TYPE_CHECKING:
     from ...rom import PokemonBWPatch
+
+
+def write_patch(bw_patch_instance: "PokemonBWPatch", opened_zipfile: zipfile.ZipFile) -> None:
+    from ...data.items import all_items_dict_view
+
+    opened_zipfile.writestr("items_locs/overworld", b''.join(
+        b'\0\0' if not item else all_items_dict_view[item].item_id.to_bytes(2, "little")
+        for item in bw_patch_instance.world.disabled_ow_items
+    ))
+    opened_zipfile.writestr("items_locs/hidden", b''.join(
+        b'\0\0' if not item else all_items_dict_view[item].item_id.to_bytes(2, "little")
+        for item in bw_patch_instance.world.disabled_hidden_items
+    ))
 
 
 def patch(rom: NintendoDSRom, world_package: str, bw_patch_instance: "PokemonBWPatch",
@@ -332,5 +346,53 @@ def patch(rom: NintendoDSRom, world_package: str, bw_patch_instance: "PokemonBWP
 
     narc.files[873] = bytes(assemble(system_scripts))
     files_dump["a057/873"] = narc.files[873]
+
+    # ------------------------------------------------------------
+    # --- Overworld items
+    # ------------------------------------------------------------
+
+    ow_items_scripts = disassemble(narc.files[864])
+    ow_disabled_data = bw_patch_instance.get_file("items_locs/overworld")
+    ow_disabled_ids = [int.from_bytes(ow_disabled_data[i:i+2], "little") for i in range(0, len(ow_disabled_data), 2)]
+
+    for i in range(min(len(ow_disabled_ids), len(ow_items_scripts.script_links))):
+        if ow_disabled_ids[i]:
+            hidden_addr = ow_items_scripts.find_label(ow_items_scripts.script_links[i])
+            line = ow_items_scripts.lines[hidden_addr + 2].parts
+            assert line[0] == "WorkSetConst" and line[1] == 0x800C
+            line[2] = ow_disabled_ids[i]
+
+    narc.files[864] = bytes(assemble(ow_items_scripts))
+    files_dump["a057/864"] = narc.files[864]
+
+    # ------------------------------------------------------------
+    # --- Hidden items
+    # ------------------------------------------------------------
+
+    hidden_items_scripts = disassemble(narc.files[865])
+    hidden_disabled_data = bw_patch_instance.get_file("items_locs/hidden")
+    hidden_disabled_ids = [int.from_bytes(hidden_disabled_data[i:i+2], "little") for i in range(0, len(hidden_disabled_data), 2)]
+
+    for i in range(min(len(hidden_disabled_ids), len(hidden_items_scripts.script_links))):
+        if hidden_disabled_ids[i]:
+            hidden_addr = hidden_items_scripts.find_label(hidden_items_scripts.script_links[i])
+            line = hidden_items_scripts.lines[hidden_addr + 2].parts
+            assert line[0] == "WorkSet" and line[1] == 0x8000
+            line[2] = hidden_disabled_ids[i]
+
+    if opt["randomize_hidden_items"] == "force_require_dowsing_mchn":
+        hidden_seq0_addr = hidden_items_scripts.find_label(hidden_items_scripts.script_links[0])
+        hidden_rout0_call = hidden_items_scripts.lines[hidden_seq0_addr + 5].parts
+        assert hidden_rout0_call[0] == "VMCall"
+        hidden_rout0_addr = hidden_items_scripts.find_label(hidden_rout0_call[1])
+        hidden_rout2_call = hidden_items_scripts.lines[hidden_rout0_addr + 1].parts
+        assert hidden_rout2_call[0] == "VMCall"
+        hidden_rout2_addr = hidden_items_scripts.find_label(hidden_rout2_call[1])
+        hidden_rout2_workset = hidden_items_scripts.lines[hidden_rout2_addr + 1].parts
+        assert hidden_rout2_workset[0] == "WorkSetConst" and hidden_rout2_workset[1] == 0x8010
+        hidden_rout2_workset[2] = 1
+
+    narc.files[865] = bytes(assemble(hidden_items_scripts))
+    files_dump["a057/865"] = narc.files[865]
 
     rom.setFileByName("a/0/5/7", narc.save())

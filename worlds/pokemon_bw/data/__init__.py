@@ -105,6 +105,7 @@ class FlagLocationData(NamedTuple):
     region: str
     inclusion_rule: InclusionRule | None
     rule: ExtendedRule | ExtRulesTuple | None
+    scrip_id: int = -1
 
 
 class TMLocationData(NamedTuple):

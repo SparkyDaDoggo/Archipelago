@@ -18,6 +18,7 @@ tm_hm_class: ClassificationMethod = lambda world, item: (
 
 dowsing_machine_logic: ClassificationMethod = lambda world, item: (
     ItemClassification.progression
-    if world.options.modify_logic.is_require_dowsing
+    if (world.options.randomize_hidden_items == "soft_require_dowsing_mchn" or
+        world.options.randomize_hidden_items == "force_require_dowsing_mchn")
     else ItemClassification.useful
 )

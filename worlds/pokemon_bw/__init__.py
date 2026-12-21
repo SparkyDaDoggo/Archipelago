@@ -250,6 +250,8 @@ class PokemonBWWorld(World):
         self.trainer_spheres: CounterList[int] = CounterList()
         self.method_spheres: list[tuple[dict[str, int], ...]] = []
         self.max_sphere = 1
+        self.disabled_ow_items: list[str] | None = None
+        self.disabled_hidden_items: list[str] | None = None
 
         self.ut_active: bool = False
         self.location_id_to_alias: dict[int, str] = {}
@@ -283,6 +285,8 @@ class PokemonBWWorld(World):
             self.seed = self.random.getrandbits(64)
 
         self.random.seed(self.seed)
+
+        options.fix_deprecated(self)
 
         self.plugins = load_plugins(world=self)
         plugins_generate_early(self)
@@ -461,6 +465,8 @@ class PokemonBWWorld(World):
                     "randomize_type_chart": self.options.randomize_type_chart.value,
                     "move_data_randomization_adjustments": self.options.move_data_randomization_adjustments.value,
                     "move_data_plando": self.options.move_data_plando.to_slot_data(),
+                    "randomize_overworld_items": self.options.randomize_overworld_items.current_key,
+                    "randomize_hidden_items": self.options.randomize_hidden_items.current_key,
                     "shuffle_badges": self.options.shuffle_badges.current_key,
                     "shuffle_tm_hm": self.options.shuffle_tm_hm.current_key,
                     "dexsanity": self.options.dexsanity.value,

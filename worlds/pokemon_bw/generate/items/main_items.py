@@ -8,7 +8,7 @@ if TYPE_CHECKING:
 def generate_default(world: "PokemonBWWorld") -> list[PokemonBWItem]:
     from ...data.items.main_items import min_once
 
-    return [
+    return [] if world.options.randomize_overworld_items == "shuffle" else [
         PokemonBWItem(name, data.classification(world, name), data.item_id, world.player)
         for name, data in min_once.items() if name not in world.options.filler_items_blacklist
     ]
