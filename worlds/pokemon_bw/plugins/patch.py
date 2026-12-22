@@ -1,4 +1,5 @@
 import logging
+from traceback import format_exc
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -6,18 +7,18 @@ if TYPE_CHECKING:
     from ..ndspy.rom import NintendoDSRom
 
 
-def popup(errors: list[str], step: str):
-    message = f"Following error{'s' if len(errors) > 1 else ''} appeared during {step}:\n"
-    message += "".join(("\n" + error) for error in errors)
+def popup(error: Exception, plugin_name: str, hook: str):
+    message = (f"Following error appeared during {hook} in {plugin_name}:\n\n" +
+               format_exc() +
+               f"\n\nThe affected plugin might have only partially been applied.\n"
+               "Click OK to continue or CANCEL to abort multiworld generation.")
     try:
         import ctypes
-        message += (f"\n\nThe affected plugin{'s' if len(errors) > 1 else ''} might have only partially been applied.\n"
-                    "Click OK to continue or CANCEL to abort patching.")
         if ctypes.windll.user32.MessageBoxW(0, message, "Warning", 1) == 2:
             raise Exception("Patching was aborted by the user after a plugin threw an error")
         logging.warning(message)
     except ImportError:
-        raise Exception(message)
+        raise error
 
 
 def plugins_patch(patch_instance: "PokemonBWPatch", rom: "NintendoDSRom", files_dump: dict[str, bytes | bytearray]):
@@ -32,31 +33,19 @@ def plugins_patch(patch_instance: "PokemonBWPatch", rom: "NintendoDSRom", files_
     files_dump["arm7"] = arm7
     files_dump["arm9"] = arm9
 
-    plugin_errors = []
     for plugin in plugins:
         try:
             plugin.patching_prepare(rom, files_dump, narcs, ov_table, ov_arrays, arm7, arm9)
         except Exception as e:
-            for arg in e.args:
-                plugin_errors.append(f"[{plugin.name}] {arg}")
-    if plugin_errors:
-        popup(plugin_errors, "patch plugin preparing")
+            popup(e, plugin.name, "patch plugin preparation")
 
-    plugin_errors = []
     for plugin in plugins:
         try:
             plugin.patch()
         except Exception as e:
-            for arg in e.args:
-                plugin_errors.append(f"[{plugin.name}] {arg}")
-    if plugin_errors:
-        popup(plugin_errors, "patch plugin processing")
+            popup(e, plugin.name, "patch plugin processing")
 
-    plugin_errors = []
     try:
         patching_done(rom, narcs, ov_table, ov_arrays, arm7, arm9)
     except Exception as e:
-        for arg in e.args:
-            plugin_errors.append(str(arg))
-    if plugin_errors:
-        popup(plugin_errors, "patch plugin finalization")
+        popup(e, "all plugins", "patch plugin finalization")

@@ -3,10 +3,10 @@ from typing import TYPE_CHECKING, Any, Literal
 
 from ...ndspy.rom import NintendoDSRom
 from ...ndspy.narc import NARC
+from ..text import Entry
 
 if TYPE_CHECKING:
     from ...rom import PokemonBWPatch
-    from ..text import Entry
 
 
 def patch(rom: NintendoDSRom, world_package: str, bw_patch_instance: "PokemonBWPatch",
@@ -259,6 +259,7 @@ def insert_line(text_file: list[list["Entry"]], block_num: int, line_num: int, t
     while line_num >= len(text_file[0]):
         for block in text_file:
             block.append(Entry(key=copy_key, flags=copy_flags))
+            print(f"[Debug] Adding new line \"{text}\" at {block_num} {line_num} (file number unknown)")
     text_file[block_num][line_num].line = text
 
 

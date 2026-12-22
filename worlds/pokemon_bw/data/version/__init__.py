@@ -14,9 +14,18 @@ version: tuple[int, int, int] = (0, 5, 0)
 
 compatibility: dict[tuple[int, int, int], VersionCompatibility] = {
     (0, 5, 0): VersionCompatibility((0, 5, 0), (0, 5, 0), (0, 5, 0), (0, 5, 0), (0, 6, 7)),
+    (0, 4, 10): VersionCompatibility((0, 4, 0), (0, 4, 0), (0, 4, 10), (0, 4, 8), (0, 6, 7)),
+    (0, 4, 9): VersionCompatibility((0, 4, 0), (0, 4, 0), (0, 4, 9), (0, 4, 8), (0, 6, 7)),
+    (0, 4, 8): VersionCompatibility((0, 4, 0), (0, 4, 0), (0, 4, 8), (0, 4, 8), (0, 6, 7)),
+    (0, 4, 7): VersionCompatibility((0, 4, 0), (0, 4, 0), (0, 4, 5), (0, 4, 6), (0, 6, 7)),
+    (0, 4, 6): VersionCompatibility((0, 4, 0), (0, 4, 0), (0, 4, 5), (0, 4, 6), (0, 6, 7)),
+    (0, 4, 5): VersionCompatibility((0, 4, 0), (0, 4, 0), (0, 4, 5), (0, 4, 5), (0, 6, 7)),
+    (0, 4, 4): VersionCompatibility((0, 4, 0), (0, 4, 0), (0, 4, 4), (0, 4, 4), (0, 6, 7)),
+    (0, 4, 3): VersionCompatibility((0, 4, 0), (0, 4, 0), (0, 4, 3), (0, 4, 3), (0, 6, 7)),
     (0, 4, 2): VersionCompatibility((0, 4, 0), (0, 4, 0), (0, 4, 0), (0, 4, 1), (0, 6, 7)),
     (0, 4, 1): VersionCompatibility((0, 4, 0), (0, 4, 0), (0, 4, 0), (0, 4, 1), (0, 6, 7)),
     (0, 4, 0): VersionCompatibility((0, 4, 0), (0, 4, 0), (0, 4, 0), (0, 4, 0), (0, 6, 7)),
+
     (0, 3, 37): VersionCompatibility((0, 3, 14), (0, 3, 0), (0, 3, 34), (0, 3, 27), (0, 6, 7)),
     (0, 3, 36): VersionCompatibility((0, 3, 14), (0, 3, 0), (0, 3, 34), (0, 3, 27), (0, 6, 7)),
     (0, 3, 35): VersionCompatibility((0, 3, 14), (0, 3, 0), (0, 3, 34), (0, 3, 27), (0, 6, 7)),
@@ -143,7 +152,7 @@ def build(pre: bool):
             "version": container_version,
             "compatible_version": 7,
         }
-        manifest = orjson.dumps(metadata)
+        manifest = orjson.dumps(metadata, option=orjson.OPT_INDENT_2)
         with open("../../archipelago.json", "wb") as manifest_out:
             manifest_out.write(manifest)
         with open("./game.py", "wt") as game_out:

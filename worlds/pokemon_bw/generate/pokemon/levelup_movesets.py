@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING, Iterable
 from Options import OptionError
 from .. import SpeciesEntry
 from ...data import LevelUpMovesetData
-from ...generate import MoveEntry
+from ...generate import MoveEntry, reseed
 
 if TYPE_CHECKING:
     from ... import PokemonBWWorld
@@ -29,6 +29,7 @@ def sort_by_power(move: tuple[str, "MoveEntry"]) -> int:
     return move[1].power
 
 
+@reseed
 def randomize_levelup_movesets(world: "PokemonBWWorld", all_species: dict[str, SpeciesEntry]):
     from ...data.pokemon.moves import by_id as move_by_id
 
@@ -72,7 +73,10 @@ def randomize_levelup_movesets(world: "PokemonBWWorld", all_species: dict[str, S
             else:
                 plando_append[species] = [LvlupSlot(m[0], m[1]) for m in new_moves]
 
-    all_moves = tuple((n, d) for n, d in world.move_entries.items() if not d.locked)
+    if mods.is_include_progression_moves:
+        all_moves = tuple((n, d) for n, d in world.move_entries.items() if not d.locked)
+    else:
+        all_moves = tuple((n, d) for n, d in world.move_entries.items() if not d.locked and not d.progression)
     moves_amount_min = world.options.stats_randomization_adjustments["Levelup moves amount minimum"]
     moves_amount_max = world.options.stats_randomization_adjustments["Levelup moves amount maximum"]
 
@@ -150,6 +154,8 @@ def randomize_levelup_movesets(world: "PokemonBWWorld", all_species: dict[str, S
         for slot in final_list:
             if not slot.move:
                 slot.move, slot.data = world.random.choice(possible_moves)
+                if slot.data.category == "Status":  # Re-roll once if status to make offensive moves more likely
+                    slot.move, slot.data = world.random.choice(possible_moves)
             elif not slot.data:
                 slot.data = world.move_entries[slot.move]
         # Redistribute moves for progressive power, if enabled

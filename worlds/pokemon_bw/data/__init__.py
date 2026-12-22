@@ -146,7 +146,7 @@ class DexLocationData(NamedTuple):
 
 class DexGenderLocationData(NamedTuple):
     dex_number: int
-    gender: Literal[0, 254]
+    gender: int
     """0 is male, 254 is female"""
     ut_alias: str | None = None
 
@@ -264,6 +264,7 @@ class RegionConnectionData(NamedTuple):
     """
     rule: ExtendedRule | ExtRulesTuple | None = None
     rule_2: ExtendedRule | ExtRulesTuple | None | Literal[False] = False  # for r2->r1 connection, False means copy the rules above
+    inclusion_rule: InclusionRule | None = None
     one_way: bool = False  # r1->r2 only
     fixed: bool = False  # flag for warp/elevator connections that should not be shuffled, ignored for always-fixed entrance types
     allow_distance_calc: bool = True
@@ -335,6 +336,7 @@ class MoveData(NamedTuple):
     accuracy: int
     pp: int
     locked: bool = False
+    progression: bool = False
     # (Number of positive effects) - (Number of negative effects)
     # effects_difference: int
 

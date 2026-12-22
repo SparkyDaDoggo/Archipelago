@@ -111,6 +111,47 @@ table: list[TextData] = [
                                                  "strengthen the bond between trainer[Scroll][NextLine]"
                                                  "and Pokémon![End][NextLine]"
                                                  "You know what, let's battle![c_be09_#1_0][End]"),
+    TextData("Rexxie", "story", 301, 0, 81, "[c_be09_#1_1]Smell you later![c_be09_#1_0][End]"),
+    TextData("RadisNoir", "story", 165, 0, 0, "Did you know that palex00 almost cut us[NextLine]"
+                                              "from the tracker map?[Scroll][NextLine]"
+                                              "Thankfully we got merged into Route 4.[NextLine]"
+                                              "Better than nothing, I guess?"),
+    TextData("RadisNoir", "story", 165, 0, 1, "My dad says there used to be a map for[NextLine]"
+                                              "Black City and White Forest, but[Scroll][NextLine]"
+                                              "I don't believe him."),
+    TextData("Pain Seer", "story", 165, 0, 2, "Hey James![NextLine]"
+                                              "I found another unown on this sign!"),
+    TextData("vanhalt", "story", 124, 0, 15, "Can I teach one of your Pokémon the move[NextLine]"
+                                             "Tombstony? Oh... None of your Pokémon[Scroll][NextLine]"
+                                             "can learn it...[End][NextLine]"
+                                             "Anyway, welcome to the Pokémon Fan Club.[End][NextLine]"
+                                             "Shall I check how friendly your Pokémon[NextLine]"
+                                             "is toward you?"),
+    TextData("RushLana", "story", 118, 0, 37, "I wouldn’t tell anyone I won the[NextLine]"
+                                              "lottery, but there will be SIGNS"),
+    TextData("mikamikamii", "system", 44, 0, 11, "Are you a boy?[NextLine]"
+                                                 "Or a speedrunner?[End]"),
+    TextData("mikamikamii", "system", 44, 0, 13, "You're a speedrunner, right?[End]"),
+    TextData("BlastSlimey", "story", 11, 0, 26, "Your free trial has ended. Please[NextLine]"
+                                                "purchase the full version to continue."),
+    TextData("BlastSlimey", "story", 11, 0, 27, "Your free trial has ended. Please[NextLine]"
+                                                "purchase the full version to continue.[End]"),
+    TextData("Hydroid101", "story", 68, 0, 20, "The water is a deep blue...[NextLine]"
+                                               "Would you like to surf on it?[End][NextLine]"
+                                               "...[End][NextLine]"
+                                               "Well too bad.[NextLine]"
+                                               "They fixed that years ago."),
+    TextData("Hydroid101", "story", 68, 0, 21, "The water is a deep blue...[NextLine]"
+                                               "Would you like to surf on it?[End][NextLine]"
+                                               "...[End][NextLine]"
+                                               "Well too bad.[NextLine]"
+                                               "They fixed that years ago."),
+    TextData("Hydroid101", "story", 68, 0, 22, "The water is a deep blue...[NextLine]"
+                                               "Would you like to surf on it?[End][NextLine]"
+                                               "...[End][NextLine]"
+                                               "Well too bad.[NextLine]"
+                                               "They fixed that years ago."),
+    TextData("mikamikamii", "system", 183, 0, 43, "Oh my god, he has[NextLine]AirPods in!"),
 ]
 """
     TextData("AAA", "system", xxx, 0, xxx, "AAA"),

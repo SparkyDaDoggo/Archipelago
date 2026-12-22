@@ -1,5 +1,6 @@
 from dataclasses import dataclass
-from typing import Self, TYPE_CHECKING, Iterator, Literal, Iterable
+from typing import Self, TYPE_CHECKING, Iterator, Literal, Callable, TypeVar, Iterable
+from random import Random
 
 from ..data import InclusionRule, ExtendedRule, SpeciesData, LevelUpMovesetData, TMHMMovesetData, MoveData, \
     EntranceKey, ExtRulesTuple
@@ -26,6 +27,9 @@ class CounterList(list[int]):
         if len(self) < key + 1:
             return 0
         return super().__getitem__(key)
+
+
+T = TypeVar("T")
 
 
 class EvoLine:
@@ -231,6 +235,7 @@ class MoveEntry:
     pp: int
     name: str
     locked: bool
+    progression: bool
     write: int = 0
     """b0 = general data
     b1 = name"""
@@ -244,6 +249,7 @@ class MoveEntry:
         self.pp = data.pp
         self.name = name
         self.locked = data.locked
+        self.progression = data.progression
 
 
 @dataclass
@@ -367,3 +373,17 @@ class CopyChecklist:
     def __setitem__(self, key: tuple[int, int, int], value: CopyGroup):
         """Only use from inside!"""
         self.by_file[key[0]][key[1]][key[2]] = value
+
+
+def reseed(func: Callable[["PokemonBWWorld", ...], T]) -> Callable[["PokemonBWWorld", ...], T]:
+    def wrapper(world: "PokemonBWWorld", *args, **kwargs) -> T:
+        seed = world.random.getrandbits(64)
+        world.random.seed(seed)
+        ret = func(world, *args, **kwargs)
+        world.random.seed(seed)
+        # previous_random = world.random
+        # world.random = Random(previous_random.getrandbits(64))
+        # ret = func(world, *args, **kwargs)
+        # world.random = previous_random
+        return ret
+    return wrapper

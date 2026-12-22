@@ -46,7 +46,32 @@ def get_location_groups() -> dict[str, set[str]]:
         "Badge rewards": set(special.gym_badges),
         "Gym TM rewards": set(special.gym_tms),
         "TM/HM locations": {*special.gym_tms, *special.tm_hm_ncps},
-        # Leftover from before these were auto excluded, not removing it to prevent breaking old yamls
-        # Also, having an empty group raises unittest failures
-        "Post-Ghetsis locations": {"Nuvema Town - Item from Looker after beating Ghetsis"},
+        "Post-Ghetsis locations": {
+            "Nuvema Town - Item from Looker after beating Ghetsis", "Desert Resort - Item from Professor Juniper",
+            "Twist Mountain - Item from worker near ice rock cave", "Route 18 - TM from sage Rood",
+            "Cold Storage - TM from sage Zinzolin", "Chargestone Cave - TM from sage Bronius",
+            "Royal Unova - Item for defeating every trainer",
+        },
+        "Show-a-pokémon locations": {
+            "Route 6 - Item from scientist for all Deerling forms",
+            "Pinwheel Forest Outside - Item from challenge rock",
+            "Driftveil City - Item from lady asking for a pokémon knowing a certain TM move",
+            "Icirrus City - Item from Pokémon Fan Club chairman for gaining 25 levels",
+            "Icirrus City - Item from Pokémon Fan Club chairman for gaining 50 levels",
+            "Lacunosa Town - Item from girl for showing a Shaymin",
+            "P2 Laboratory - Item from scientist #1",
+            "P2 Laboratory - Item from scientist #2",
+            "Village Bridge - Item from fisherman for showing a certain pokémon caught today #1",
+            "Village Bridge - Item from fisherman for showing a certain pokémon caught today #2",
+            "Village Bridge - Item from fisherman for showing a certain pokémon caught today #3",
+            "Village Bridge - Item from fisherman for showing a certain pokémon caught today #4",
+            "Village Bridge - Item from fisherman for showing a certain pokémon caught today #5",
+            "Castelia City - Item from harlequin in Studio Castelia",
+        },
+        "Ranger and breeder rewards": {name for name in other.table
+                                       if "Item from pokémon breeder" in name or
+                                       "Item from breeder" in name or
+                                       "Item from ranger" in name},
+        "Post-badge gates locations": {name for table in (overworld_items.table, hidden_items.table, other.table)
+                                       for name in table if "Victory Road" in name or "N's Castle" in name}
     }

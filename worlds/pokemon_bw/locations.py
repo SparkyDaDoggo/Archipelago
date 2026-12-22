@@ -1,6 +1,6 @@
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Self
 
-from BaseClasses import Location, Region, Entrance
+from BaseClasses import Location, Region, MultiWorld, CollectionState, Entrance, ItemClassification
 from .data import TrainerData
 from .data.version.game import name as game_name
 
@@ -69,7 +69,8 @@ def create_and_place_event_locations(world: "PokemonBWWorld") -> tuple[dict[str,
     seeable_species_data: dict[tuple[str, int], "SpeciesEntry"] = trainers.create(world)
 
     # some niche locations' data
-    chosen = world.random.choice(tuple(a for a in catchable_species_data.items() if a[1].tm_hm_moves.tm_hm_moves))
+    chosen = world.random.choice(tuple(a for a in catchable_species_data.items()
+                                       if a[1].tm_hm_moves.tm_hm_moves and (not a[1].form or a[1].is_custom_form)))
     world.other_locations_species = chosen[0]
     world.studio_castelia_type = world.random.choice(chosen[1].types)
     chosen_tms = list(chosen[1].tm_hm_moves.tm_hm_moves)
@@ -131,6 +132,8 @@ def connect_regions(world: "PokemonBWWorld") -> None:
 
     for connection in gameplay_connections.connections:
         if connection.region_1 not in world.regions or connection.region_2 not in world.regions:
+            continue
+        if connection.inclusion_rule and not connection.inclusion_rule(world):
             continue
         reg1 = world.regions[connection.region_1]
         reg2 = world.regions[connection.region_2]
@@ -212,7 +215,7 @@ def extend_species_hints(world: "PokemonBWWorld", hint_data: dict[int, dict[int,
     # Static encounter
     if logic_mods.is_consider_static:
         for static_slot, entry in world.static_encounter.items():
-            catching_place = static_slot[:static_slot.rfind("Encounter")]
+            catching_place = static_slot[:max(static_slot.rfind("Encounter"), static_slot.rfind("Reanimation"))]
             dex = entry.species_id[0]
             if dex not in places_for_location:
                 places_for_location[dex] = set(), [], [], StrVar(), StrVar(), set()

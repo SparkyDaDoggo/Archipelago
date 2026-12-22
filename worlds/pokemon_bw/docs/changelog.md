@@ -34,9 +34,118 @@ Versions are sorted in ascending order, i.e. the most recent changes are at the 
 ### Is this version compatible with older multiworld slots and save files?
 No
 
-## 0.4.2
+## 0.4.10
+
+- Fixed the Professor Juniper cutscene in Desert Resort repeatedly being played, preventing the player to go into Relic Castle
+
+### Is this version compatible with older multiworld slots and save files?
+Yes, back to 0.4.0
+However, UT might be inaccurate when tracking worlds generated before 0.4.8
+
+## 0.4.9
+
+- Fixed Professor Juniper not appearing in Desert Resort post-Ghetsis anymore after fighting all Darmanitan statues
+- Added some more funny dialog lines
+- Fixed patching failures when trying to plando non-existent text lines
+
+### Is this version compatible with older multiworld slots and save files?
+Yes, back to 0.4.0
+However, UT might be inaccurate when tracking worlds generated before 0.4.8
+
+## 0.4.8
+
+- Fixed the Master Ball seller within the AP menu freezing the game when buying non-free balls multiple times at once
+- Made the Master Ball seller within the AP menu give 10 balls at once when they're free
+- Made the national dex available as soon as the Pokédex itself is given
+- Re-added post-ghetsis locations to the `Post-Ghetsis locations` group
+- Added the `Ranger and breeder rewards` and `Post-badge gates locations` location groups
+- Improved plugin error messages
+- Re-arranged some options in groups
+- Removed the time requirement of the Black Empoleons on Tubeline Bridge and included them in logic
+
+### Is this version compatible with older multiworld slots and save files?
+Yes, back to 0.4.0
+However, UT might be inaccurate when tracking worlds generated before 0.4.8
+
+## 0.4.7
+
+- Fixed the Cobalion goal condition resetting when rebattling the elite 4 or talking to the legendaries guy in Accumula Town
+- Fixed patch files sometimes not containing the plugin options and text plando lines
+- Fixed the season lady freezing the game when calling her with the APhone
+
+### Is this version compatible with older multiworld slots and save files?
+Yes, back to 0.4.0
+However, UT might be inaccurate when tracking worlds generated before 0.4.6
+
+## 0.4.6
+
+- Fixed unnecessarily repeated calculation of sphere distances
+- Fixed sphere-based scaling potentially bleeding into other multiworlds on webhosts
+- Fixed big jumps in sphere-based level scaling
+- Fixed logic of Motorcyclist Charles, Ace Trainer Lou, and Ace Trainer Elmer (@RadisNoir)
+
+### Is this version compatible with older multiworld slots and save files?
+Yes, back to 0.4.0
+However, UT might be inaccurate when tracking worlds generated before 0.4.6
+
+## 0.4.5
+
+- Added the legendary hunt NPC to the tracker goal bitmap
+- Made damage-inflicting moves more likely in levelup moveset randomization
+- Fixed `Route 13 - Item on cliff #2` not appearing anymore when receiving any Gram before talking to the Wingull girl
+- Added `Include progression moves` to `Randomize Level Up Movesets`
+  - This includes HM moves and Flash, now they will be excluded by default
+- Excluded Deerling and Sawsbuck from being randomized onto not-always-logic-disabled trainers
+  - This is due to automatic form changes ingame, which are problematic for `Formsanity` (+ variants) and the Poptracker pack
+- Added re-seeding wrapper to make future RNG-affecting changes less likely to break UT accuracy
+- Fixed Clay and Iris/Drayden having higher leveled pokémon in sphere-based scaling when becoming accessible at the same time as later gym leaders
+- Added `Show-a-pokémon locations` location group
+- Fixed `Icirrus City - Item from the former Team Rocket member's wife (Winter)` not being in the `Season-dependant items` location group
+- Fixed incorrect levels for certain boss trainers when using `Modify Levels`
+- Added the `cap` argument to `Modify Levels` (advanced mode) and increased allowed value ranges
+
+### Is this version compatible with older multiworld slots and save files?
+Yes, back to 0.4.0
+However, UT might be inaccurate when tracking worlds generated before 0.4.5
+
+## 0.4.4
+
+- Fixed plugins crashing when trying to import anything in `stage_init(cls)`
+- Added support for plugins changing location data and adding static encounters, regions, and region connections
+- Fixed the Abundant Shrine cutscene freezing the game
+- Fixed potential bugs on route 7
+- Fixed fossil reanimation names being cut off by one character in extended hint data
+- Fixed repeating gym and elite four types, if shuffled
+- Fixed high frequency of same-type type-themed areas when combined with other modifiers
+
+### Is this version compatible with older multiworld slots and save files?
+Yes, back to 0.4.0
+However, UT might be inaccurate when tracking worlds generated before 0.4.4
+
+## 0.4.3
+
+- Fixed a rare case of patch files failing due to internal species forms
+- Fixed the client incorrectly sending the goal when switching slots without closing it
+- Fixed the client crashing when setting `"(Shiny)Formcountsanity` to maximum
+- Fixed patching crashing due to an unknown problem with trainer pokémon
+  - It's only a band-aid fix for now
+- Fixed all `[...]countsanity` options sending checks for one number less than the actual amount
+
+### Is this version compatible with older multiworld slots and save files?
+Yes, back to 0.4.0
+However, UT might be inaccurate when tracking worlds generated before 0.4.3
+
+## 0.4.2: "Shiny***fix***sanity" update
 
 - Fixed logic of some Opelucid City Battle House trainers
+- Fixed incorrect regions of some form change events
+- Fixed form change events being shown in the locations list in the spoiler log
+- Fixed `Shinysanity` variants sometimes putting booleans into slot data instead of integers
+- Fixed `Shiny(form)countsanity` still being shown as a dictionary in the spoiler log even if disabled
+- Fixed `Shinyformsanity` not generating more than one location without using plando mode
+- Fixed `Shinyformsanity` mistakenly accepting values higher than 72
+- Fixed `Shinyformcountsanity` never generating more than 16 locations
+- Fixed generation failures caused by the `Follow/Force evolutions` modifiers in types rando
 
 ### Is this version compatible with older multiworld slots and save files?
 Yes, back to 0.4.0

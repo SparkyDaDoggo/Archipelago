@@ -60,7 +60,7 @@ async def check_dex_locations(client: "PokemonBWClient", ctx: "BizHawkClientCont
     for dex_num in dex_nums:
         locations_to_check += client.missing_dex_flag_loc_ids[dex_num]
         client.missing_dex_flag_loc_ids[dex_num].clear()
-    for count in range(len(dex_nums)):
+    for count in range(1, len(dex_nums) + 1):
         locations_to_check += client.missing_dexcount_loc_ids[count]
         client.missing_dexcount_loc_ids[count].clear()
 
@@ -131,7 +131,7 @@ async def check_seen_locations(client: "PokemonBWClient", ctx: "BizHawkClientCon
     for dex_num in seen_dex_nums:
         locations_to_check += client.missing_seen_loc_ids[dex_num]
         client.missing_seen_loc_ids[dex_num].clear()
-    for count in range(len(seen_dex_nums)):
+    for count in range(1, len(seen_dex_nums) + 1):
         locations_to_check += client.missing_seencount_loc_ids[count]
         client.missing_seencount_loc_ids[count].clear()
 
@@ -143,15 +143,15 @@ async def check_seen_locations(client: "PokemonBWClient", ctx: "BizHawkClientCon
         if loc_id := client.missing_gender_loc_ids[1][dex_num]:
             locations_to_check.append(loc_id)
             client.missing_gender_loc_ids[1][dex_num] = 0
-    for count in range(len(male_dex_nums)):
+    for count in range(1, len(male_dex_nums) + 1):
         if loc_id := client.missing_gendercount_loc_ids["male"][count]:
             locations_to_check.append(loc_id)
             client.missing_gendercount_loc_ids["male"][count] = 0
-    for count in range(len(female_dex_nums)):
+    for count in range(1, len(female_dex_nums) + 1):
         if loc_id := client.missing_gendercount_loc_ids["female"][count]:
             locations_to_check.append(loc_id)
             client.missing_gendercount_loc_ids["female"][count] = 0
-    for count in range(len(male_dex_nums) + len(female_dex_nums)):
+    for count in range(1, len(male_dex_nums) + len(female_dex_nums) + 1):
         if loc_id := client.missing_gendercount_loc_ids["any"][count]:
             locations_to_check.append(loc_id)
             client.missing_gendercount_loc_ids["any"][count] = 0
@@ -159,7 +159,7 @@ async def check_seen_locations(client: "PokemonBWClient", ctx: "BizHawkClientCon
     for dex_num in shiny_dex_nums:
         locations_to_check += client.missing_shiny_loc_ids[dex_num]
         client.missing_shiny_loc_ids[dex_num].clear()
-    for count in range(len(shiny_dex_nums)):
+    for count in range(1, len(shiny_dex_nums) + 1):
         locations_to_check += client.missing_shinycount_loc_ids[count]
         client.missing_shinycount_loc_ids[count].clear()
 
@@ -226,7 +226,7 @@ async def check_form_locations(client: "PokemonBWClient", ctx: "BizHawkClientCon
     for form_flag in forms_dex_nums:
         locations_to_check += client.missing_form_loc_ids[form_flag]
         client.missing_form_loc_ids[form_flag].clear()
-    for count in range(len(forms_dex_nums)):
+    for count in range(1, len(forms_dex_nums) + 1):
         locations_to_check += client.missing_formcount_loc_ids[count]
         client.missing_formcount_loc_ids[count].clear()
 
@@ -235,7 +235,7 @@ async def check_form_locations(client: "PokemonBWClient", ctx: "BizHawkClientCon
         client.missing_form_loc_ids[form_flag].clear()
         locations_to_check += client.missing_shinyform_loc_ids[form_flag]
         client.missing_shinyform_loc_ids[form_flag].clear()
-    for count in range(len(shiny_forms_dex_nums)):
+    for count in range(1, len(shiny_forms_dex_nums) + 1):
         locations_to_check += client.missing_formcount_loc_ids[count]
         client.missing_formcount_loc_ids[count].clear()
         locations_to_check += client.missing_shinyformcount_loc_ids[count]
