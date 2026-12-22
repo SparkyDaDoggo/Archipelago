@@ -56,7 +56,6 @@ table: list[EventData] = [
     EventData("Magnetic Area", "Chargestone Cave B1F", shuffled_doors, None),
     EventData("Magnetic Area", "Chargestone Cave B2F", shuffled_doors, None),
     EventData("Chargestone evo items", "Chargestone Cave 1F", None, None),
-    EventData("Defeating N Chargestone", "Chargestone Cave 1F North East", None, None),
     EventData("Catching sage Bronius", "Chargestone Cave B2F", None, has_beaten_ghetsis),
     EventData("Ring bell Celestial Tower", "Celestial Tower 5F", None, None),
     EventData("Defeating leader Skyla", "Mistralton Gym", None, None),

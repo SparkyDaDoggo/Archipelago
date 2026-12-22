@@ -269,10 +269,10 @@ class DoorShuffle(ToggleSet):
         each other.
     """
     _ = """
-    - **Elevators** - Shuffles all elevator destinations. The only buildings with
-        elevators are those in Castelia City. Not included in **Full**.
-    - **Quicksand** - Shuffles all quicksand traps in Relic Castle amongst each other. 
-        Not included in **Full**.
+    - **Elevators** - Shuffles all elevator destinations in Castelia City's 
+        buildings amongst each other. Not included in **Full**.
+    - **Quicksand** - Shuffles all quicksand traps in Relic Castle amongst 
+        each other. Not included in **Full**.
     """
     display_name = "Door Shuffle"
     is_gates = False
@@ -287,6 +287,9 @@ class DoorShuffle(ToggleSet):
     # is_elevators = False
     # is_quicksand = False
     is_decoupled = False
+    # is_keep_stairs = False
+    # is_keep_outside_inside = False
+    # is_keep_direction = False
 
 
 class SeasonControl(Choice):

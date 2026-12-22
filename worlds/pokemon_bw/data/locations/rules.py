@@ -180,7 +180,6 @@ has_confronted_plasma_castelia: ExtendedRule = lambda state, world: state.has("[
 has_fought_dancer_mickey: ExtendedRule = lambda state, world: state.has("[Event] Defeating Catelia Dancer Mickey", world.player)  # Requires door shuffle
 has_searched_cold_storage: ExtendedRule = lambda state, world: state.has("[Event] Search with Cheren in Cold Storage building", world.player)
 has_confronted_plasma_cold_storage: ExtendedRule = lambda state, world: state.has("[Event] Cold Storage Plasma confrontation", world.player)
-has_battled_n_chargestone: ExtendedRule = lambda state, world: state.has("[Event] Defeating N Chargestone", world.player)
 has_rung_bell_celestial: ExtendedRule = lambda state, world: state.has("[Event] Ring bell Celestial Tower", world.player)
 has_talked_drayden_iris: ExtendedRule = lambda state, world: state.has("[Event] Talk with Iris and Drayden", world.player)
 has_released_roamer: ExtendedRule = lambda state, world: state.has("[Event] Released roamer", world.player)

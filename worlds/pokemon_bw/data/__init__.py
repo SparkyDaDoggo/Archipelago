@@ -20,6 +20,29 @@ else:
 
 T = TypeVar("T")
 U = TypeVar("U")
+EntranceKey = Literal[
+    "Gate",  # Gate entrance, from outside to inside, except for when connected to a bridge
+    "Building",  # Building entrance, from outside to inside
+    "Cave",  # Cave entrance, from outside to inside
+    "Dungeon",  # Dungeon entrance, from outside to inside, dungeon means here more than just caves
+    "Inner door",  # Any door inside some interior without an "outside"
+    "Bridge",  # Warps leading into a bridge map, from outside to inside
+    "Stairs",  # Any kind of stairs, from lower to upper floor
+    "Badge gate",  # Only the badge gates before Victory Road, from south to north
+    "Open transition",  # Any overworld warp that doesn't lead into some interior or dungeon
+    "Warp",  # Warp fields
+    "Adjacent maps",  # No warps, always fixed
+    "Virtual",  # Nonexistent/only logical/inner map connection, always fixed
+    "Elevator",  # Castelia City elevators, controlled by script, from lower to upper floor
+    "Quicksand",  # Relic Castle quicksand, controlled by script, from upper to lower floor, always one-way
+    "Other script",  # Controlled by script, always fixed
+
+    # Only used by EntranceEntries:
+    "Inside",
+    "Outside",
+    "Downstairs",
+    "Upstairs",
+]
 
 
 class ItemData(NamedTuple):
@@ -228,58 +251,7 @@ class RegionData(NamedTuple):
 class RegionConnectionData(NamedTuple):
     region_1: str
     region_2: str
-    type: Literal[
-        "Door", "Gate", "Trees", "Stairs", "Cave", "Open transition", "Warp",
-        "Adjacent maps",
-        "Elevator", "Quicksand",
-        "Other script",
-        "Virtual"
-    ]
-    """
-    - Actual warps
-    - Really just walking from one map to another, never shuffled
-    - Controlled by a script, but can be shuffled amongst each other
-    - Controlled by a script, never shuffled
-    - Between non-full maps or with virtual maps involved, never shuffled
-    """
-    warp_id: tuple[int | tuple[int, ...], int | tuple[int, ...]] | tuple  #
-    """
-    empty tuple for non-warp connections
-    tuple instead of int for places where a long warp is split into multiple ones, first ID is the preferred destination
-    """
-    entrance_name: str | None
-    """
-    "##" will be replaced with with r1, "#2#" with r2
-    None is replaced by "r1 -> r2" (AP default)
-    """
-    rule: ExtendedRule | ExtRulesTuple | None = None
-    rule_2: ExtendedRule | ExtRulesTuple | None | Literal[False] = False  # for r2->r1 connection, False means copy the rules above
-    one_way: bool = False  # r1->r2 only
-    fixed: bool = False  # flag for warp/elevator connections that should not be shuffled
-    allow_distance_calc: bool = True
-
-
-class NewRegionConnectionData(NamedTuple):
-    region_1: str
-    region_2: str
-    type: Literal[
-        "Gate", "Building", "Dungeon", "Dungeon inner entrance",
-        "Bridge",
-        "Dungeon inner", "Castelia transition",
-        "Inner door", "Stairs", "Open transition", "Warp",
-        "Adjacent maps", "Virtual",
-        "Elevator", "Quicksand",
-        "Other script",
-    ]
-    """
-    - Shuffle-relevant, always from outside to inside
-    - Shuffle-relevant, always into bridge
-    - Shuffle-relevant
-    - Various stuff, can be shuffled on full
-    - Always fixed
-    - Controlled by a script, but can be shuffled amongst each other
-    - Controlled by a script, never shuffled
-    """
+    type: tuple[EntranceKey, ...] | EntranceKey
     warp_id: tuple[int | tuple[int, ...], int | tuple[int, ...]] | tuple
     """
     empty tuple for non-warp connections
@@ -293,7 +265,8 @@ class NewRegionConnectionData(NamedTuple):
     rule: ExtendedRule | ExtRulesTuple | None = None
     rule_2: ExtendedRule | ExtRulesTuple | None | Literal[False] = False  # for r2->r1 connection, False means copy the rules above
     one_way: bool = False  # r1->r2 only
-    fixed: bool = False  # flag for warp/elevator connections that should not be shuffled
+    fixed: bool = False  # flag for warp/elevator connections that should not be shuffled, ignored for always-fixed entrance types
+    allow_distance_calc: bool = True
 
 
 class EncounterMethodData(NamedTuple):

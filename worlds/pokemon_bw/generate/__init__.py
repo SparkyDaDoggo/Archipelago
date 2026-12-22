@@ -1,7 +1,8 @@
 from dataclasses import dataclass
 from typing import Self, TYPE_CHECKING, Iterator, Literal, Iterable
 
-from ..data import InclusionRule, ExtendedRule, SpeciesData, LevelUpMovesetData, TMHMMovesetData, MoveData
+from ..data import InclusionRule, ExtendedRule, SpeciesData, LevelUpMovesetData, TMHMMovesetData, MoveData, \
+    EntranceKey, ExtRulesTuple
 from ..data.pokemon import movesets_level_up, movesets_tm_hm
 from ..data.locations.encounters.methods import methods_table
 
@@ -243,6 +244,22 @@ class MoveEntry:
         self.pp = data.pp
         self.name = name
         self.locked = data.locked
+
+
+@dataclass
+class EntranceEntry:
+    name: str
+    region: str
+    warp: int | tuple[int, ...]
+    type: tuple[EntranceKey, ...] | EntranceKey
+    rule: ExtendedRule | ExtRulesTuple | None
+    fixed: bool
+
+
+@dataclass
+class ConnectionEntry:
+    entry_1: EntranceEntry
+    entry_2: EntranceEntry
 
 
 class SpeciesChecklist:
