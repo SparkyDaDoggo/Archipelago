@@ -1,10 +1,10 @@
 {
-  "game": "Pokemon Black and White",
+  "game": "Pokemon Black and White (Pre-Release)",
   "minimum_ap_version": "0.6.7",
   "authors": [
     "BlastSlimey"
   ],
-  "world_version": "0.4.10",
+  "world_version": "0.5.0",
   "version": 7,
   "compatible_version": 7
 }

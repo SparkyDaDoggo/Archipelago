@@ -1,6 +1,6 @@
-from typing import TYPE_CHECKING, Self
+from typing import TYPE_CHECKING
 
-from BaseClasses import Location, Region, MultiWorld, CollectionState, Entrance, ItemClassification
+from BaseClasses import Location, Region, Entrance
 from .data import TrainerData
 from .data.version.game import name as game_name
 

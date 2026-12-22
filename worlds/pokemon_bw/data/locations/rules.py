@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Union
 
 from BaseClasses import CollectionState
 from .. import ExtendedRule, InclusionRule, AccessRule
@@ -233,7 +233,7 @@ has_access_chasm_evo_items: ExtendedRule = lambda state, world: state.has("[Even
 
 
 def build_caught_rule(x: int, world: "PokemonBWWorld") -> AccessRule:
-    def r(state: CollectionState | "PokemonBWMixin") -> bool:
+    def r(state: Union[CollectionState, "PokemonBWMixin"]) -> bool:
         found: int = 0
         catchable = state.pokemon_bw_encounters[world.player].wild
         for forms in catchable:
@@ -246,7 +246,7 @@ def build_caught_rule(x: int, world: "PokemonBWWorld") -> AccessRule:
 
 
 def build_form_caught_rule(x: int, world: "PokemonBWWorld") -> AccessRule:
-    def r(state: CollectionState | "PokemonBWMixin") -> bool:
+    def r(state: Union[CollectionState, "PokemonBWMixin"]) -> bool:
         if not x:
             return True
         found: int = 0
@@ -264,7 +264,7 @@ def build_form_caught_rule(x: int, world: "PokemonBWWorld") -> AccessRule:
 def build_seen_ext_rule(x: int) -> ExtendedRule:
     """This is used by NPC locations, which do need to check for All Pokémon Seen"""
 
-    def r(state: CollectionState | "PokemonBWMixin", world: "PokemonBWWorld") -> bool:
+    def r(state: Union[CollectionState, "PokemonBWMixin"], world: "PokemonBWWorld") -> bool:
         auto_seen = (649 - len(world.disallowed_all_seen)) if world.options.all_pokemon_seen else 0
         if auto_seen >= x:
             return True
@@ -283,7 +283,7 @@ def build_seen_ext_rule(x: int) -> ExtendedRule:
 def build_seen_rule(x: int, world: "PokemonBWWorld") -> AccessRule:
     """This is only used by count sanities and thereby doesn't need to check for All Pokémon Seen"""
 
-    def r(state: CollectionState | "PokemonBWMixin") -> bool:
+    def r(state: Union[CollectionState, "PokemonBWMixin"]) -> bool:
         if not x:
             return True
         found: int = 0
@@ -301,7 +301,7 @@ def build_seen_rule(x: int, world: "PokemonBWWorld") -> AccessRule:
 def build_gender_seen_rule(x: int, gender: int, world: "PokemonBWWorld") -> AccessRule:
     """This is only used by count sanities and thereby doesn't need to check for All Pokémon Seen"""
 
-    def r(state: CollectionState | "PokemonBWMixin") -> bool:
+    def r(state: Union[CollectionState, "PokemonBWMixin"]) -> bool:
         if not x:
             return True
         found: int = 0
@@ -323,7 +323,7 @@ def build_gender_seen_rule(x: int, gender: int, world: "PokemonBWWorld") -> Acce
 def build_form_seen_rule(x: int, world: "PokemonBWWorld", all_forms: tuple[str, ...]) -> AccessRule | None:
     """This is only used by count sanities and thereby doesn't need to check for All Pokémon Seen"""
 
-    def r(state: CollectionState | "PokemonBWMixin") -> bool:
+    def r(state: Union[CollectionState, "PokemonBWMixin"]) -> bool:
         if not x:
             return True
         found: int = 0
