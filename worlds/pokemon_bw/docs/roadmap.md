@@ -169,6 +169,8 @@ resulted in that not really being followed, so it was changed to "whatever I wan
   - Something needed to cross quicksand in relic castle
   - Massive ocean that connects route 18, Liberty Island, and Undella Town
   - Relic Castle floors and maze rooms
+    - Enable encounters on more maps
+    - Enable seasonal encounter splits on more maps
 
 ### Required for 1.0.0
 
@@ -240,6 +242,8 @@ resulted in that not really being followed, so it was changed to "whatever I wan
     - Berry fields
     - Spinning puzzles
     - New statics on BW2 maps
+    - Ingo&Emmet fights
+    - Extra Alder fight in his house (with b2w2 backport enabled)
   - Free fly destination
   - Trainer randomization (i.e. what trainer you're actually battling against)
     - With plando capabilities
