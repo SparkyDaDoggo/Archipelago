@@ -160,6 +160,15 @@ resulted in that not really being followed, so it was changed to "whatever I wan
   - More encounter maps+slots
   - Requires BW2 ROM while patching
 - Dowsing Machine as a forced requirement for hidden items
+- Customize roadblocks and overworld
+  - Enabling/Disabling all roadblocks
+  - Extra cuttable trees
+  - Sudowodo trees
+  - Rock Smash rocks
+  - Something with the badge gates
+  - Something needed to cross quicksand in relic castle
+  - Massive ocean that connects route 18, Liberty Island, and Undella Town
+  - Relic Castle floors and maze rooms
 
 ### Required for 1.0.0
 
@@ -168,15 +177,6 @@ resulted in that not really being followed, so it was changed to "whatever I wan
   - Trainersanity
   - Seen count checks modifier, e.g. Prof Juniper TM rewards
   - Fan club chairman levels checks modifier
-  - Customize roadblocks and overworld
-    - Enabling/Disabling all roadblocks
-    - Extra cuttable trees
-    - Sudowodo trees
-    - Rock Smash rocks
-    - Something with the badge gates
-    - Something needed to cross quicksand in relic castle
-    - Massive ocean that connects route 18, Liberty Island, and Undella Town
-    - Relic Castle floors and maze rooms
 
 ### Stuff that would be nice to have in 1.0.0
 
