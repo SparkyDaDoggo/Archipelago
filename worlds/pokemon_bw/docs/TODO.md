@@ -14,13 +14,13 @@ for main branch:
 - dexsanitysanity location groups contain single characters
 - fuzz it from time to time again
 - set bw2 backport flag to 0
+- remove duplicate combined goals
 
 apworld
 - Expand plugins to client
 - Proper plugin options
 - import plugin packages and classes while the main apworld itself is getting imported
 - Proper patching cache, which is also provided to plugins
-- Make map-related names consistent across all parts of the apworld
 - Customize roadblocks and overworld
   - Enabling/Disabling all roadblocks
   - Extra cuttable trees
@@ -40,6 +40,7 @@ both
 - script commands:
   - CMD_25a has 5 params and is map change but with rail coords
 - Decrease trainer eyesight
+  - check whether a percentage multiplier can be used in the trainers script instead of writing it to the npc's params
 - Trade pokémon randomization
 - Insert code into AP menu hook, that waits for a variable being set to a script id and execute that script id
   - keep executing while id in variable, the script itself needs to remove it
@@ -60,10 +61,9 @@ both
 - correlate mods in move data rando not working? => Special unit test cases
 - trainer flags setzen lassen wo es in den scripts fehlt und dann besiegte trainer IDs ins datastorage
 - any options with custom code should bundle error messages instead of raising immediately
-- add funny text "your free trial has ended" to old man in Striaton
 - add nested randomness to plando values
+- Make map-related names consistent across all parts of the apworld
 - rom script changes, some to comply with regions rework:
-  - inject item receiver into code that executes AP menu script
   - Go Home button (only after all rom changes listed below are implemented)
   - ############################
   - various events force-teleporting you should be removed
