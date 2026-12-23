@@ -1,6 +1,5 @@
-
 from typing import TYPE_CHECKING
-from .. import SpeciesChecklist
+from .. import SpeciesChecklist, CopyChecklist
 import logging
 
 if TYPE_CHECKING:
@@ -8,7 +7,7 @@ if TYPE_CHECKING:
     from .. import SpeciesChecklist
 
 
-def generate_wild(world: "PokemonBWWorld", species_checklist: SpeciesChecklist):
+def generate_wild(world: "PokemonBWWorld", species_checklist: SpeciesChecklist, copy_checklist: CopyChecklist):
     from ...data.plando.encounter_maps import maps, multiple_seasons
     from ...data.locations.encounters.regions import region_list
 
@@ -78,6 +77,8 @@ def generate_wild(world: "PokemonBWWorld", species_checklist: SpeciesChecklist):
                         slot_in_file = method_shifting[met][0] + slot
                         entry = world.wild_encounter[file_index, season_id, slot_in_file]
                         entry.species_id = (species_data.dex_number, species_data.form)
+                        if group := copy_checklist[entry.file_index]:
+                            group.search().head.species_id = entry.species_id
                         entry.write |= 2
                         if entry.region in world.regions:
                             # Seasonal encounter regions (while vanilla seasons) were removed in a previous step

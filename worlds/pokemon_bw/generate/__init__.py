@@ -1,6 +1,5 @@
 from dataclasses import dataclass
 from typing import Self, TYPE_CHECKING, Iterator, Literal, Callable, TypeVar
-from random import Random
 
 from ..data import InclusionRule, ExtendedRule, SpeciesData, LevelUpMovesetData, TMHMMovesetData, MoveData
 from ..data.pokemon import movesets_level_up, movesets_tm_hm
