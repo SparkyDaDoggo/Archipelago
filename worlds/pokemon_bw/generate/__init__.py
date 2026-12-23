@@ -9,6 +9,12 @@ from ..data.locations.encounters.methods import methods_table
 if TYPE_CHECKING:
     from .. import PokemonBWWorld
 
+T = TypeVar("T")
+U = TypeVar("U")
+
+new_0: Callable = lambda: 0
+copy_0: Callable = lambda _: 0
+
 
 class CounterList(list[int]):
 
@@ -27,8 +33,37 @@ class CounterList(list[int]):
             return 0
         return super().__getitem__(key)
 
+    def copy(self) -> Self:
+        return CounterList(val for val in self)
 
-T = TypeVar("T")
+
+class ExpansionList(list[U]):
+
+    def __init__(self, seq: Iterable | int = (), new_element: Callable[[], U] = new_0, expand_on_get: bool = False,
+                 element_copy: Callable[[U], U] = copy_0):
+        self.new_element = new_element
+        self.expand_on_get = expand_on_get
+        self.element_copy = element_copy
+        if isinstance(seq, int):
+            seq = (new_element(), ) * seq
+        super().__init__(seq)
+
+    def __setitem__(self, key: int, value: U):
+        if len(self) < key + 1:
+            self.extend(self.new_element() for _ in range(key + 1 - len(self)))
+        super().__setitem__(key, value)
+
+    def __getitem__(self, key: int) -> U:
+        if len(self) < key + 1:
+            if self.expand_on_get:
+                self[key] = ret = self.new_element()
+                return ret
+            return self.new_element()
+        return super().__getitem__(key)
+
+    def copy(self) -> Self:
+        return ExpansionList((self.element_copy(val) for val in self), self.new_element, self.expand_on_get,
+                            self.element_copy)
 
 
 class EvoLine:

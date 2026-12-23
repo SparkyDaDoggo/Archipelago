@@ -21,6 +21,7 @@ apworld
 - Proper plugin options
 - import plugin packages and classes while the main apworld itself is getting imported
 - Proper patching cache, which is also provided to plugins
+- fully use reseed now
 - Customize roadblocks and overworld
   - Enabling/Disabling all roadblocks
   - Extra cuttable trees
@@ -45,6 +46,12 @@ both
 - Insert code into AP menu hook, that waits for a variable being set to a script id and execute that script id
   - keep executing while id in variable, the script itself needs to remove it
   - used for receiving items, deathlinks, traps
+- Deathlink
+  - Hook into gameover function and set a "send DL" flag
+  - Client sets a "received DL" flag and executes DL script using remote scripts
+  - Client only sends DL to server if "send DL" flag but not "received DL" is set; it resets both flags afterwards in both cases
+- Free fly destination and fly unlock rando
+  - Do all the door shuffle-relevant script changes for Nuvema-Nimbasa
 
 # Not urgent
 

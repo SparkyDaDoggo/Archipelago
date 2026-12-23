@@ -48,6 +48,7 @@ can_use_fly: ExtendedRule = lambda state, world: (
 )
 
 can_fish: ExtendedRule = lambda state, world: state.has("Super Rod", world.player)
+can_find_hidden: ExtendedRule = lambda state, world: state.has_any(("Dowsing Machine", "Out of logic"), world.player)
 has_rage_candy_bar: ExtendedRule = lambda state, world: state.has("Rage Candy Bar", world.player)
 has_basement_key: ExtendedRule = lambda state, world: state.has("Basement Key", world.player)
 has_parcel: ExtendedRule = lambda state, world: state.has("Parcel", world.player)

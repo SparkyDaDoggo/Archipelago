@@ -37,7 +37,9 @@ def create(world: "PokemonBWWorld", catchable_species_data: dict[str, "SpeciesEn
         if method is None:
             return world.rules_dict[None]
         f_rule = world.rules_dict.get_or_add(method.rule(f_evodata.value, f_base_species, world))
-        return lambda state: f_rule(state) and state.has(f_base_species.species_name, world.player)
+        return lambda state: f_rule(state) and state.pokemon_bw_encounters[world.player].catch_form(
+            f_base_species.dex_number, f_base_species.form
+        )
 
     # Dict instead of set to make it deterministic
     noted_evoid_set: dict[tuple[SpeciesEntry, int], None] = {}

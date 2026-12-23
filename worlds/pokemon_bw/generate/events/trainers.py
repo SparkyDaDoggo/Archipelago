@@ -55,11 +55,14 @@ def create(world: "PokemonBWWorld") -> dict[tuple[str, int], "SpeciesEntry"]:
                     mixin.max_lvl = data.level
                 seeable_species_data[data.species, gender] = species_data
 
-    if "Hall of Fame" not in world.mixin_data:
-        world.mixin_data["Hall of Fame"] = mixin = EncounterMixinData()
+    hof = "Hall of Fame"
+    if hof not in world.mixin_data:
+        world.mixin_data[hof] = mixin = EncounterMixinData()
         mixin.max_lvl = 100
+        world.regions[hof].add_event("[Region] Hall of Fame", "[Mixin] Hall of Fame", None,
+                                     PokemonBWLocation, PokemonBWItem, False)
     else:
-        world.mixin_data["Hall of Fame"].max_lvl = 100
+        world.mixin_data["[Region] Hall of Fame"].max_lvl = 100
 
     zorua = world.species_entries["Zorua"]
     zorua_gender = 2 if zorua.gender_ratio == 255 else int(128 < zorua.gender_ratio)

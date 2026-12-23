@@ -4,13 +4,14 @@ from typing import Iterable, Callable, Type, Any, TYPE_CHECKING
 
 from Options import OptionError
 from test.bases import WorldTestBase
+from ..data.version.game import name as game_name
 
 if TYPE_CHECKING:
     from .. import PokemonBWWorld
 
 
 class PokemonBWTestBase(WorldTestBase):
-    game = "Pokemon Black and White"
+    game = game_name
     world: "PokemonBWWorld"
 
 

@@ -68,8 +68,7 @@ def move_lvlup(value: int, spec: "SpeciesEntry", world: "PokemonBWWorld") -> Ext
 
 
 def party_member_lvlup(value: int, s: "SpeciesEntry", w: "PokemonBWWorld") -> ExtendedRule:
-    spec_name = species.by_id[value, 0]
-    return has_item(spec_name)
+    return lambda state, world: state.pokemon_bw_encounters[world.player].catch(value)
 
 
 EvoExtRule: type = Callable[[int, "SpeciesEntry", "PokemonBWWorld"], ExtendedRule | ExtRulesTuple | None]

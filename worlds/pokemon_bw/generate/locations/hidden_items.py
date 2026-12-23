@@ -1,7 +1,8 @@
 from typing import TYPE_CHECKING
 
 from ...locations import PokemonBWLocation
-from ...data import AccessRule, AndExtRules as AND
+from ...data import AndExtRules as AND
+from ...data.locations.rules import can_find_hidden
 
 if TYPE_CHECKING:
     from ... import PokemonBWWorld
@@ -19,7 +20,6 @@ def create(world: "PokemonBWWorld") -> None:
 
     opt = world.options.randomize_hidden_items
     season = world.options.season_control
-    dowsing_machine_rule: "AccessRule" = lambda state: state.has_any(("Dowsing Machine", "Out of logic"), world.player)
     need_dowsing = (world.options.randomize_hidden_items == "soft_require_dowsing_mchn" or
                     world.options.randomize_hidden_items == "force_dowsing_mchn")
     items = [""] * 177
@@ -46,11 +46,10 @@ def create(world: "PokemonBWWorld") -> None:
                 l: PokemonBWLocation = PokemonBWLocation(world.player, name, world.location_name_to_id[name], r)
                 l.progress_type = data.progress_type(world)
                 if need_dowsing:
-                    if data.rule is not None:
-                        l.access_rule = world.rules_dict.get_or_add(AND(data.rule, dowsing_machine_rule))
+                    if data.rule:
+                        l.access_rule = world.rules_dict.get_or_add(AND(data.rule, can_find_hidden))
                     else:
-                        l.access_rule = dowsing_machine_rule
+                        l.access_rule = world.rules_dict.get_or_add(can_find_hidden)
                 else:
-                    if data.rule is not None:
-                        l.access_rule = world.rules_dict.get_or_add(data.rule)
+                    l.access_rule = world.rules_dict.get_or_add(data.rule)
                 r.locations.append(l)

@@ -533,7 +533,7 @@ table: list[TrainerData] = [
     TrainerData(523, "Trish", "The Riches' Villa", "The Riches", 1, 5, None, False, False, 8, logic_inc_rule=disabled),
     TrainerData(524, "Clairdonna", "The Riches' Villa", "The Riches", 1, 3, None, False, False, 8, logic_inc_rule=disabled),
     TrainerData(525, "Zillion", "The Riches' Villa", "The Riches", 0, 4, None, False, False, 8, logic_inc_rule=disabled),
-    TrainerData(526, "Dudley", "P2 Laboratory", "Scientist", 0, 2, None, False, False, 8, logic_inc_rule=randomized_wild, access_rule=has_genesect),
+    TrainerData(526, "Dudley", "P2 Laboratory", "Scientist", 0, 2, None, False, False, 8, logic_inc_rule=randomized_wild, access_rule=IF(randomized_wild, has_genesect)),
     TrainerData(527, "", "", "Biker", 0, 1, None, False, False, 8, logic_inc_rule=disabled),
     TrainerData(528, "Kiyo", "Black City", "Backpacker", 0, 3, None, False, False, 8, logic_inc_rule=disabled),
     # don't know whether those two are actually always there or whether they require some residents

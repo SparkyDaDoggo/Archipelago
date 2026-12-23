@@ -1,13 +1,21 @@
-from typing import Self, TYPE_CHECKING
+import time
+from typing import Self, TYPE_CHECKING, Callable
 
 from BaseClasses import MultiWorld, CollectionState, Item
 from worlds.AutoWorld import LogicMixin
 from .data.version.game import name as game_name
 from .data.locations.encounters.regions import region_list
-from .generate import CounterList
+from .generate import CounterList, ExpansionList
 
 if TYPE_CHECKING:
     from . import PokemonBWWorld
+
+new_wild_counterlist: Callable[[], CounterList] = lambda: CounterList(1)
+new_trainer_counterlist: Callable[[], tuple[CounterList, CounterList, CounterList]] = lambda: (
+    CounterList(1), CounterList(1), CounterList()
+)
+copy_wilds: Callable[[CounterList], CounterList] = lambda clist: clist.copy()
+copy_trainers: Callable = lambda tclist: (tclist[0].copy(), tclist[1].copy(), tclist[2].copy())
 
 
 class EncounterMixinData:
@@ -24,10 +32,10 @@ class EncounterMixin:
 
     def __init__(self):
         self.lvl = [0] * 21
-        self.wild: list[CounterList] = [CounterList(1) for _ in range(650)]
-        self.trainer: list[tuple[CounterList, CounterList, CounterList]] = [
-            (CounterList(1), CounterList(1), CounterList()) for _ in range(650)
-        ]
+        self.wild: ExpansionList[CounterList] = ExpansionList(0, new_wild_counterlist, True, copy_wilds)
+        self.trainer: ExpansionList[tuple[CounterList, CounterList, CounterList]] = ExpansionList(
+            0, new_trainer_counterlist, True, copy_trainers
+        )
         self.trainer_ids = 0  # bitmap, assumes every trainer ID exists only once in all mixin data
         self.methods: list[tuple[dict[str, int], ...]] = [()] * len(region_list)
         for name, data in region_list.items():
@@ -91,8 +99,8 @@ class EncounterMixin:
     def copy(self) -> Self:
         ret = EncounterMixin()
         ret.lvl = self.lvl.copy()
-        ret.wild = [forms.copy() for forms in self.wild]
-        ret.trainer = [(forms_m.copy(), forms_f.copy()) for forms_m, forms_f in self.trainer]
+        ret.wild = self.wild.copy()
+        ret.trainer = self.trainer.copy()
         return ret
 
 
