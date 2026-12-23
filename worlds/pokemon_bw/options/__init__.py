@@ -87,7 +87,7 @@ class Goal(Choice):
     option_tmhm_hunt = 7
     option_seven_sages_hunt = 8
     option_legendary_hunt = 9
-    option_pokemon_master = 10  # Alias, gets converted to list of all other
+    option_pokemon_master = 10  # Alias, gets converted to list of all other options
     default = 0
 
     def __init__(self, value: int | list[str]):
@@ -107,7 +107,7 @@ class Goal(Choice):
                 comb = [(d if isinstance(d, str) else cls.name_lookup[d]) for d in data]
                 if "pokemon_master" in comb:
                     raise OptionError("Combined goals list itself must not contain the pokemon_master goal")
-                return cls(comb)
+                return cls(list(set(comb)))
             raise OptionError(f"Combined goals list has invalid entries: {data}")
         return super().from_any(data)
 
