@@ -91,6 +91,8 @@ def patch(rom: NintendoDSRom, world_package: str, bw_patch_instance: "PokemonBWP
         Line("command", ["WorkSetConst", 0x4113, species.by_name[slotdata["other_locations_species"]].dex_number]),
         # Initial exp multiplier
         Line("command", ["WorkSetConst", 0x40F4, opt["exp_multiplier"] - 1]),
+        # B2W2 backport
+        Line("command", ["FlagReset", 0x1F0]),  # Not implemented yet, but just making sure it's unchecked
 
         # Initial season and npc vanish
         Line("command", ["FlagSet" if opt["season_control"] == "vanilla" else "FlagReset", 0x193]),
