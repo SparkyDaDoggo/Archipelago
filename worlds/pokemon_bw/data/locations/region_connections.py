@@ -73,7 +73,7 @@ connections: list[RCData] = [
     RCData("Dreamyard Basement", "Dreamyard South", "Stairs", (1, 1), "Dreamyard [south east stairs]"),
     RCData("Dreamyard South", "Dreamyard Basement North West", "Stairs", (3, 2), "Dreamyard [south west stairs]"),
     RCData("Dreamyard South", "Dreamyard Entrance", "Virtual", (), "## [strength boulder]", rule=can_use_strength, one_way=True),
-    RCData("Route 3 North", "Route 3 South", "Virtual", (), "Route 3 [blocking line of pokemon]", rule=IF(shuffled_doors, has_fought_plasma_wellspring)),
+    RCData("Route 3 North", "Route 3 South", "Virtual", (), "Route 3 [Bianca blocking you]", rule=IF(shuffled_doors, has_fought_plasma_wellspring), rule_2=None),
     RCData("Route 3 North", "Route 3 Pokémon Day Care", "Door", (2, (2, 1, 0)), "#2# [door]"),
     RCData("Route 3 North", "Route 3 Kindergarten", "Door", (1, (2, 1, 0)), "#2# [door]"),
     RCData("Route 3 North", "Wellspring Cave Entrance", "Cave", (3, 0), "Wellspring Cave [entrance]"),
