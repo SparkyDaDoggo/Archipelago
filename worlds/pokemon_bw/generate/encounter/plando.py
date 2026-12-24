@@ -1,6 +1,5 @@
-
 from typing import TYPE_CHECKING
-from .. import SpeciesChecklist
+from .. import SpeciesChecklist, CopyChecklist
 import logging
 
 if TYPE_CHECKING:
@@ -8,7 +7,7 @@ if TYPE_CHECKING:
     from .. import SpeciesChecklist
 
 
-def generate_wild(world: "PokemonBWWorld", species_checklist: SpeciesChecklist):
+def generate_wild(world: "PokemonBWWorld", species_checklist: SpeciesChecklist, copy_checklist: CopyChecklist):
     from ...data.plando.encounter_maps import maps, multiple_seasons
     from ...data.locations.encounters.regions import region_list
 
@@ -46,39 +45,42 @@ def generate_wild(world: "PokemonBWWorld", species_checklist: SpeciesChecklist):
         if species.casefold() == "none":
             continue
         species_data = world.species_entries[species]
-        map_abbr, file_index = maps[plando.map]
-        if not plando.seasons:
-            if plando.map in multiple_seasons:
-                seasons = ["(Spring) ", "(Summer) ", "(Autumn) ", "(Winter) "]
+        for map_abbr, file_index in (maps[m] for m in plando.map):
+            if not plando.seasons:
+                if plando.map in multiple_seasons:
+                    seasons = ["(Spring) ", "(Summer) ", "(Autumn) ", "(Winter) "]
+                else:
+                    seasons = [""]
             else:
-                seasons = [""]
-        else:
-            seasons = [f"({season}) " for season in plando.seasons]
-        for season in seasons:
-            season_id = season_index[season]
-            method = method_abbr[plando.method]
-            region = f"{map_abbr} {season}- {method}"
-            er_data = region_list[map_abbr]
-            if (
-                (season_id == 0 and method not in (er_data.methods + er_data.spring_methods))
-                or (season_id == 1 and method not in er_data.summer_methods)
-                or (season_id == 2 and method not in er_data.autumn_methods)
-                or (season_id == 3 and method not in er_data.winter_methods)
-                or (er_data.inclusion_rule and not er_data.inclusion_rule(world))
-            ):
-                logging.warning(f"Player {world.player_name} defined an Encounter Plando on a non-existent slot "
-                                f"({region}).")
-                continue
-            slots = plando.slots or (
-                list(range(12))
-                if plando.method in ("Grass", "Dark grass", "Rustling grass")
-                else list(range(5))
-            )
-            for slot in slots:
-                slot_in_file = method_shifting[plando.method][0] + slot
-                entry = world.wild_encounter[file_index, season_id, slot_in_file]
-                entry.species_id = (species_data.dex_number, species_data.form)
-                entry.write |= 2
-                if entry.region in world.regions:
-                    # Seasonal encounter regions (while vanilla seasons) were removed in a previous step
-                    species_checklist.check(species_data)
+                seasons = [f"({season}) " for season in plando.seasons]
+            for season in seasons:
+                season_id = season_index[season]
+                for met in plando.method:
+                    method = method_abbr[met]
+                    region = f"{map_abbr} {season}- {method}"
+                    er_data = region_list[map_abbr]
+                    if (
+                        (season_id == 0 and method not in (er_data.methods + er_data.spring_methods))
+                        or (season_id == 1 and method not in er_data.summer_methods)
+                        or (season_id == 2 and method not in er_data.autumn_methods)
+                        or (season_id == 3 and method not in er_data.winter_methods)
+                        or (er_data.inclusion_rule and not er_data.inclusion_rule(world))
+                    ):
+                        logging.warning(f"Player {world.player_name} defined an Encounter Plando on a non-existent slot "
+                                        f"({region}).")
+                        continue
+                    slots = plando.slots or (
+                        list(range(12))
+                        if met in ("Grass", "Dark grass", "Rustling grass")
+                        else list(range(5))
+                    )
+                    for slot in slots:
+                        slot_in_file = method_shifting[met][0] + slot
+                        entry = world.wild_encounter[file_index, season_id, slot_in_file]
+                        entry.species_id = (species_data.dex_number, species_data.form)
+                        if group := copy_checklist[entry.file_index]:
+                            group.search().head.species_id = entry.species_id
+                        entry.write |= 2
+                        if entry.region in world.regions:
+                            # Seasonal encounter regions (while vanilla seasons) were removed in a previous step
+                            species_checklist.check(species_data)

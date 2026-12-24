@@ -302,9 +302,9 @@ def plando_to_slotdata(value) -> typing.Any:
 
 
 class PlandoEncounter(typing.NamedTuple):
-    map: str
+    map: list[str]
     seasons: list[str]
-    method: str
+    method: list[str]
     slots: list[int]
     species: list[str]
 
@@ -314,7 +314,7 @@ class EncounterPlando(Option[list[PlandoEncounter]]):
     Places specific pokemon species at specific locations.
     Every entry follows the following format:
 
-    - map: Name of map
+    - map: Name of map(s)
       seasons: Season name(s), optional
       method: Grass/Dark grass/...
       slots: Slot number(s) (0-11), optional
@@ -367,8 +367,10 @@ class EncounterPlando(Option[list[PlandoEncounter]]):
             slots = plando_casefold.get("slots", [])
             species = plando_casefold["species"]
             # IMPORTANT strings are also Iterables
-            if not isinstance(map_, str):
-                raise OptionError(f"Expected map argument to be a string, got {type(map_)}")
+            if not isinstance(map_, list):
+                map_ = [map_]
+            if not all(isinstance(m, str) for m in map_):
+                raise OptionError(f"Expected map argument to be a string or a list of strings, got {[type(m) for m in map_]}")
             if isinstance(seasons, str):
                 seasons = [seasons]
             elif isinstance(seasons, typing.Iterable):
@@ -377,8 +379,10 @@ class EncounterPlando(Option[list[PlandoEncounter]]):
                         raise OptionError(f"Expected seasons argument to contain only strings, got {type(season)}")
             else:
                 raise OptionError(f"Expected seasons argument to be a string or an iterable, got {type(seasons)}")
-            if not isinstance(method, str):
-                raise OptionError(f"Expected method argument to be a string, got {type(method)}")
+            if not isinstance(method, list):
+                method = [method]
+            if not all(isinstance(m, str) for m in method):
+                raise OptionError(f"Expected method argument to be a string, got {[type(m) for m in method]}")
             if isinstance(slots, int):
                 slots = [slots]
             elif not isinstance(slots, typing.Iterable):
@@ -415,23 +419,27 @@ class EncounterPlando(Option[list[PlandoEncounter]]):
         from ..data.pokemon.species import by_name
 
         invalid: list[str] = []
-        for plando in self:
+        for i in range(len(self.value)):
+            plando = self.value[i]
             reasons = []
-            if plando.map not in encounter_maps.maps:
-                reasons.append(f"Unknown map {plando.map}")
+            for _map in plando.map:
+                if _map not in encounter_maps.maps:
+                    reasons.append(f"Unknown map {plando.map}")
             for season in plando.seasons:
                 if season.casefold() not in ("spring", "summer", "autumn", "winter"):
                     reasons.append(f"Unknown season {season}")
-                if plando.map not in encounter_maps.multiple_seasons:
-                    reasons.append(f"Map {plando.map} does not have multiple seasons")
-            if plando.method.casefold() not in (
-                "grass", "dark grass", "rustling grass", "surfing", "surfing rippling", "fishing", "fishing rippling"
-            ):
-                reasons.append(f"Unknown method {plando.method}")
+                for _map in plando.map:
+                    if _map not in encounter_maps.multiple_seasons:
+                        reasons.append(f"Map {_map} does not have multiple seasons")
+            for m in plando.method:
+                if m.casefold() not in ("grass", "dark grass", "rustling grass", "surfing",
+                                        "surfing rippling", "fishing", "fishing rippling"):
+                    reasons.append(f"Unknown method {m}")
             for slot in plando.slots:
                 if slot >= 12 or slot < 0:
                     reasons.append(f"Slot {slot} out of bounds (0-11)")
-                elif slot >= 5 and plando.method.casefold() not in ("grass", "dark grass", "rustling grass"):
+                elif slot >= 5 and any(m.casefold() not in ("grass", "dark grass", "rustling grass")
+                                       for m in plando.method):
                     reasons.append(f"Slot {slot} out of bounds for method {plando.method} (0-5)")
             if len(plando.species) == 0:
                 reasons.append("No species provided")
@@ -439,7 +447,7 @@ class EncounterPlando(Option[list[PlandoEncounter]]):
                 if species.casefold() != "none" and species not in by_name:
                     reasons.append(f"Unknown species {species}")
             if reasons:
-                invalid.append(f"{plando.map}: " + ", ".join(reasons))
+                invalid.append(f"Entry {i}: " + ", ".join(reasons))
         if invalid:
             raise OptionError(
                 f"Invalid Encounter Plando placement(s):\n" +
