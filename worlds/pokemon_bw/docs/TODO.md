@@ -1,21 +1,5 @@
 # Important stuff
 
-for main branch:
-- tmhm hunt lady says hm01 is missing when it's any of tm 93-95
-- more npcs onto the aphone
-- battle girl on tubeline bridge disappears when black empoleons are there
-- dex syncing between clients playing the same slot
-- palex report of mesprit being caught but never put into datastorage for tracker
-- wild pokémon with forms apparently check all forms immediately?
-- encounter plando has conflicts with slots merging modifiers
-- wild rando copy slots should not take from head, but instead the head and any plando'd slot should write the species into the group
-- encounter plando multiple maps and methods at once to reduce boilerplate in yaml
-- does encounter plando check off from species checklist?
-- dexsanitysanity location groups contain single characters
-- fuzz it from time to time again
-- set bw2 backport flag to 0
-- remove duplicate combined goals
-
 apworld
 - Expand plugins to client
 - Proper plugin options
@@ -31,6 +15,10 @@ apworld
   - Something needed to cross quicksand in relic castle
   - Massive ocean that connects route 18, Liberty Island, and Undella Town
   - Relic Castle floors and maze rooms
+- update option guides with b2w2 backport stuff
+- check whether encounter plando still works with encounter logic rework
+- small change in route 3 connections
+- undella bay fishing logic
 
 rom
 - re-enable bianca walk in Nuvema cutscene
