@@ -10,9 +10,10 @@ class VersionCompatibility(NamedTuple):
 
 
 # DO NOT put any number higher than 255
-version: tuple[int, int, int] = (0, 4, 10)
+version: tuple[int, int, int] = (0, 4, 11)
 
 compatibility: dict[tuple[int, int, int], VersionCompatibility] = {
+    (0, 4, 11): VersionCompatibility((0, 4, 0), (0, 4, 0), (0, 4, 11), (0, 4, 11), (0, 6, 7)),
     (0, 4, 10): VersionCompatibility((0, 4, 0), (0, 4, 0), (0, 4, 10), (0, 4, 8), (0, 6, 7)),
     (0, 4, 9): VersionCompatibility((0, 4, 0), (0, 4, 0), (0, 4, 9), (0, 4, 8), (0, 6, 7)),
     (0, 4, 8): VersionCompatibility((0, 4, 0), (0, 4, 0), (0, 4, 8), (0, 4, 8), (0, 6, 7)),
