@@ -101,6 +101,8 @@ def patch(rom: NintendoDSRom, world_package: str, bw_patch_instance: "PokemonBWP
         patch_file = bw_patch_instance.get_file(f"wild/{file_num}")
         season_count_game = len(game_file) // (56 * 4 + 8)
         season_count_patch = len(patch_file) // (56 * 4)
+        if game_file[5]:  # Make fishing guaranteed
+            game_file[5] = 100
         if season_count_patch > season_count_game:
             raise Exception(f"Patch file has more seasons than game file: file {file_num}, "
                             f"{season_count_game} game season, {season_count_patch} patch seasons")
@@ -123,8 +125,7 @@ def patch(rom: NintendoDSRom, world_package: str, bw_patch_instance: "PokemonBWP
                     for season_2 in (range(4) if season_count_game == 1 else (season, )):
                         pokemon_areas[dex_num-1][season_2][map_to_area[file_num]] |= area_flags[slot]
 
-        narc.files[file_num] = bytes(game_file)
-        files_dump[f"a126/{file_num}"] = bytes(game_file)
+        files_dump[f"a126/{file_num}"] = narc.files[file_num] = bytes(game_file)
 
     for file_num in range(649):
         for season_array in pokemon_areas[file_num]:
