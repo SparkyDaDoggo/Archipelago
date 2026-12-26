@@ -113,6 +113,14 @@ maps: dict[str, tuple[str, int]] = {
     "Route 18": ("r18", 109),
     "Undella Town": ("UnTown", 110),
     "Route 17": ("r17", 111),
+    "Aspertia City": ("AsCity", 112),
+    "Route 19": ("r19", 113),
+    "Route 20": ("r20", 114),
+    "Floccesy Ranch": ("FlRanch", 115),
+    "Virbank City": ("ViCity", 116),
+    "Virbank Complex (Outer)": ("ViComp (O)", 117),
+    "Virbank Complex (Inner)": ("ViComp (I)", 118),
+    "Nature Preserve": ("NatPres", 119),
 }
 
 multiple_seasons: set[str] = {
@@ -128,4 +136,5 @@ multiple_seasons: set[str] = {
     "Route 7",
     "Route 8",
     "Moor of Icirrus",
+    "Route 20",
 }

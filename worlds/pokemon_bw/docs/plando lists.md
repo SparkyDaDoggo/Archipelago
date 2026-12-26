@@ -116,6 +116,14 @@ These names are ordered by internal file number (0-111).
 - Route 18
 - Undella Town
 - Route 17
+- Aspertia City
+- Route 19
+- Route 20
+- Floccesy Ranch
+- Virbank City
+- Virbank Complex (Outer)
+- Virbank Complex (Inner)
+- Nature Preserve
 
 ## Maps that support having different seasons
 
