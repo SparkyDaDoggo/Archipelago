@@ -156,6 +156,8 @@ class PatchMethods:
         if any(effect != 0xff for effect in patch.world.type_chart.values()):
             procedures.append("write_type_chart")
             write_type_chart.write_patch(patch, opened_zipfile)
+        if patch.world.options.decrease_trainer_eyesight:
+            procedures.append("write_trainer_eyesight")
 
         plugins_write_patch(patch.world, opened_zipfile)
 
@@ -187,7 +189,7 @@ class PatchMethods:
         from .patch.procedures import (base_patch, season_patch, write_wild_pokemon, write_trainer_pokemon, write_text,
                                        modify_rates, write_evolutions, write_stats, write_levelup_movesets, tms_patch,
                                        write_move_data, write_type_chart, write_egg_species, write_scripts,
-                                       write_static_pokemon, write_backport)
+                                       write_static_pokemon, write_backport, write_trainer_eyesight)
         from .plugins.patch import plugins_patch
 
         patch_procedures: dict[str, Callable[[NintendoDSRom, str, PokemonBWPatch,
@@ -208,6 +210,7 @@ class PatchMethods:
             "write_move_data": write_move_data.patch,
             "write_type_chart": write_type_chart.patch,
             "write_scripts": write_scripts.patch,
+            "write_trainer_eyesight": write_trainer_eyesight.patch,
         }
 
         files_dump: dict[str, bytes | bytearray] = {}
@@ -216,11 +219,10 @@ class PatchMethods:
         procedures: list[str] = str(patch.get_file("procedures.txt"), "utf-8").splitlines()
         for prod in procedures:
             patch_procedures[prod](rom, __name__, patch, files_dump)
+        plugins_patch(patch, rom, files_dump)
         if get_settings()["pokemon_bw_settings"]["extract_text"]:
             from .patch import text_extractor
             text_extractor.extract(rom, target)
-
-        plugins_patch(patch, rom, files_dump)
 
         with open(target, 'wb') as f:
             finished = rom.save(updateDeviceCapacity=True)

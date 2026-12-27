@@ -495,6 +495,7 @@ class PokemonBWWorld(World):
                     "replace_evo_methods": self.options.replace_evo_methods.value,
                     "b2w2_backport": self.options.b2w2_backport.value,
                     "master_ball_seller": self.options.master_ball_seller.value,
+                    "decrease_trainer_eyesight": self.options.decrease_trainer_eyesight.value,
                     "modify_item_pool": self.options.modify_item_pool.value,
                     "modify_logic": self.options.modify_logic.value,
                     "filler_items_blacklist": self.options.filler_items_blacklist.value,

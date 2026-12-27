@@ -24,6 +24,7 @@ Versions are sorted in ascending order, i.e. the most recent changes are at the 
   - `Disable unlock on visit`
   - `Include Victory Road`
   - `Include Pokémon League`
+- Added the `Decrease Trainer Eyesight` option
 
 ### Bug fixes and technical stuff
 - Regions connections rework
@@ -38,6 +39,7 @@ Versions are sorted in ascending order, i.e. the most recent changes are at the 
 - Added the massage lady in Castelia City as a logical requirement for friendship evolutions
 - Added the friendship checking NPC in Icirrus City's Pokémon Fan Club as an alternative for friendship evolutions logic
 - Removed the badge gates cutscenes
+- Made text dumping happen after plugins
 
 ### Is this version compatible with older multiworld slots and save files?
 No

@@ -67,6 +67,7 @@ option_groups = [
         ExpMultiplier,
         AllPokemonSeen,
         MasterBallSeller,
+        DecreaseTrainerEyesight,
         # StartInventoryPool, not allowed in new option group
         FunnyDialog,
         PokemonBWTextPlando,

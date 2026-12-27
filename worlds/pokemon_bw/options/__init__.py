@@ -803,6 +803,20 @@ class MasterBallSeller(ToggleSet):
                 )
 
 
+class DecreaseTrainerEyesight(Range):
+    """
+    Decreases how far trainers can see the player,
+    in percent of their original range.
+    Decreasing them by 100% makes them completely blind.
+
+    Cannot be changed after generation.
+    """
+    display_name = "Decrease Trainer Eyesight"
+    range_start = 0
+    range_end = 100
+    default = 0
+
+
 class WonderTrade(Toggle):
     """
     Enables pokemon being sent to and received from the datastorage wonder
@@ -1142,6 +1156,7 @@ class PokemonBWOptions(PerGameCommonOptions):
     all_pokemon_seen: AllPokemonSeen
     # add_fairy_type: AddFairyType
     master_ball_seller: MasterBallSeller
+    decrease_trainer_eyesight: DecreaseTrainerEyesight
     # deathlink: DeathLink  # Needs to be imported from base options
     # wonder_trade: WonderTrade
     # multiworld_gift_pokemon: MultiworldGiftPokemon
