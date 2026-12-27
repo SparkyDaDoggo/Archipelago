@@ -6,7 +6,7 @@ from traceback import format_exc
 if TYPE_CHECKING:
     from .. import PokemonBWWorld
     from ..items import PokemonBWItem
-    from ..generate import SpeciesEntry
+    from ..generate import SpeciesEntry, reseed
 
 
 def popup(error: Exception, plugin_name: str, hook: str):
@@ -23,6 +23,7 @@ def popup(error: Exception, plugin_name: str, hook: str):
         raise error
 
 
+@reseed
 def plugins_generate_early(world: "PokemonBWWorld"):
     for plugin in world.plugins:
         try:
@@ -31,6 +32,7 @@ def plugins_generate_early(world: "PokemonBWWorld"):
             popup(e, plugin.name, "generate_early")
 
 
+@reseed
 def plugins_fill_rules(world: "PokemonBWWorld"):
     for plugin in world.plugins:
         try:
@@ -39,6 +41,7 @@ def plugins_fill_rules(world: "PokemonBWWorld"):
             popup(e, plugin.name, "fill_rules")
 
 
+@reseed
 def plugins_generate_encounters(world: "PokemonBWWorld"):
     for plugin in world.plugins:
         try:
@@ -47,6 +50,7 @@ def plugins_generate_encounters(world: "PokemonBWWorld"):
             popup(e, plugin.name, "generate_encounters")
 
 
+@reseed
 def plugins_create_items_main_only(world: "PokemonBWWorld", item_pool: list["PokemonBWItem"]):
     for plugin in world.plugins:
         try:
@@ -55,6 +59,7 @@ def plugins_create_items_main_only(world: "PokemonBWWorld", item_pool: list["Pok
             popup(e, plugin.name, "create_items_main_only")
 
 
+@reseed
 def plugins_create_items(world: "PokemonBWWorld", item_pool: list["PokemonBWItem"]):
     for plugin in world.plugins:
         try:
@@ -63,6 +68,7 @@ def plugins_create_items(world: "PokemonBWWorld", item_pool: list["PokemonBWItem
             popup(e, plugin.name, "create_items")
 
 
+@reseed
 def plugins_create_regions(world: "PokemonBWWorld", catchable_species_data: dict[str, "SpeciesEntry"]):
     for plugin in world.plugins:
         try:
@@ -71,6 +77,7 @@ def plugins_create_regions(world: "PokemonBWWorld", catchable_species_data: dict
             popup(e, plugin.name, "create_regions")
 
 
+@reseed
 def plugins_write_patch(world: "PokemonBWWorld", opened_zipfile: ZipFile):
     for plugin in world.plugins:
         try:

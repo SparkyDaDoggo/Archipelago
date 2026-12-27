@@ -5,6 +5,7 @@ from collections import ChainMap
 from BaseClasses import Item
 
 from .data.version.game import name as game_name
+from .generate import reseed
 
 if TYPE_CHECKING:
     from . import PokemonBWWorld
@@ -32,6 +33,7 @@ def get_item_lookup_table() -> dict[str, int]:
     return {name: data.item_id for name, data in all_items_view.items()}
 
 
+@reseed
 def get_main_item_pool(world: "PokemonBWWorld") -> list[PokemonBWItem]:
     from .generate.items import badges, key_items, main_items, seasons, tm_hm, other
 
@@ -100,6 +102,7 @@ def random_choice_nested(random: Random, nested: Iterable[str | list | tuple | d
         raise e
 
 
+@reseed
 def populate_starting_inventory(world: "PokemonBWWorld", items: list[PokemonBWItem]) -> None:
     from .data.items import seasons
 
@@ -120,6 +123,7 @@ def populate_starting_inventory(world: "PokemonBWWorld", items: list[PokemonBWIt
             world.starting_season = start.name
 
 
+@reseed
 def place_locked_items(world: "PokemonBWWorld", items: list[PokemonBWItem]) -> None:
     from .generate import locked_placement
 

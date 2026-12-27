@@ -19,6 +19,7 @@ from .stats import (RandomizeLevelUpMovesets, RandomizeEvolutions, RandomizeType
                     StatsRandomizationAdjustments, StatsPlando, RandomizeEggGroups, RandomizeEggSpecies)
 from .moves import RandomizeMoveData, RandomizeTypeChart, MoveDataRandomizationAdjustments, MoveDataPlando
 from ..data.common_options import ToggleSet, resolve_nested_random
+from ..generate import reseed
 
 if typing.TYPE_CHECKING:
     from worlds.AutoWorld import World
@@ -1069,6 +1070,7 @@ class ReusableTMs(Choice):
         return super().get_option_name(value)
 
 
+@reseed
 def fix_deprecated(world: "PokemonBWWorld"):
     opt = world.options
     if opt.randomize_hidden_items == RandomizeHiddenItems.default:

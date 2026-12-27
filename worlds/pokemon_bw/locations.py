@@ -6,7 +6,7 @@ from .data.version.game import name as game_name
 
 if TYPE_CHECKING:
     from . import PokemonBWWorld
-    from .generate import SpeciesEntry
+    from .generate import SpeciesEntry, reseed
 
 
 class PokemonBWLocation(Location):
@@ -47,6 +47,7 @@ def get_location_lookup_table() -> dict[str, int]:
     return ret
 
 
+@reseed
 def get_regions(world: "PokemonBWWorld") -> dict[str, Region]:
     from .data.locations import regions
 
@@ -56,6 +57,7 @@ def get_regions(world: "PokemonBWWorld") -> dict[str, Region]:
     }
 
 
+@reseed
 def create_and_place_event_locations(world: "PokemonBWWorld") -> tuple[dict[str, "SpeciesEntry"], dict[tuple[str, int], "SpeciesEntry"]]:
     """Returns a dict of species that are actually catchable in this world."""
     from .generate.events import wild, static, evolutions, goal, species_tables, form_change, story, trainers
@@ -98,6 +100,7 @@ def create_and_place_event_locations(world: "PokemonBWWorld") -> tuple[dict[str,
     return catchable_species_data, seeable_species_data
 
 
+@reseed
 def create_and_place_locations(world: "PokemonBWWorld", catchable_species_data: dict[str, "SpeciesEntry"],
                                seeable_species_data: dict[tuple[str, int], "SpeciesEntry"]) -> None:
     from .generate.locations import overworld_items, hidden_items, other, badge_rewards, tm_hm
@@ -127,6 +130,7 @@ def create_and_place_locations(world: "PokemonBWWorld", catchable_species_data: 
     shinygendercountsanity.create(world, catchable_species_data)
 
 
+@reseed
 def connect_regions(world: "PokemonBWWorld") -> None:
     from .data.locations import region_connections as gameplay_connections
 

@@ -1,11 +1,12 @@
 from typing import TYPE_CHECKING
 
-from .. import MoveEntry
+from .. import MoveEntry, reseed
 
 if TYPE_CHECKING:
     from ... import PokemonBWWorld
 
 
+@reseed
 def generate_move_data(world: "PokemonBWWorld") -> tuple[dict[str, MoveEntry], dict[tuple[str, str], int]]:
     from ...data.pokemon.moves import by_name
     from .pp import randomize_pp

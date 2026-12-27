@@ -1,10 +1,11 @@
 from typing import TYPE_CHECKING
-from .. import SpeciesEntry, EvolutionsEntry
+from .. import SpeciesEntry, EvolutionsEntry, reseed
 
 if TYPE_CHECKING:
     from ... import PokemonBWWorld
 
 
+@reseed
 def generate_species_data(world: "PokemonBWWorld") -> tuple[dict[str, SpeciesEntry], dict[tuple[int, int], SpeciesEntry]]:
     from ...data.pokemon import species
     from ...data.pokemon import pokedex

@@ -1,9 +1,12 @@
 from typing import TYPE_CHECKING
 
+from .. import reseed
+
 if TYPE_CHECKING:
     from ... import PokemonBWWorld
 
 
+@reseed
 def create_encounter(world: "PokemonBWWorld") -> None:
     from . import wild, checklist, static, plando, trainers, levels
     from .. import EncounterEntry, TrainerPokemonEntry

@@ -11,6 +11,7 @@ if TYPE_CHECKING:
 
 T = TypeVar("T")
 U = TypeVar("U")
+V = TypeVar("V")
 
 new_0: Callable = lambda: 0
 copy_0: Callable = lambda _: 0
@@ -409,15 +410,11 @@ class CopyChecklist:
         self.by_file[key[0]][key[1]][key[2]] = value
 
 
-def reseed(func: Callable[["PokemonBWWorld", ...], T]) -> Callable[["PokemonBWWorld", ...], T]:
+def reseed(func: V) -> V:
     def wrapper(world: "PokemonBWWorld", *args, **kwargs) -> T:
         seed = world.random.getrandbits(64)
         world.random.seed(seed)
         ret = func(world, *args, **kwargs)
         world.random.seed(seed)
-        # previous_random = world.random
-        # world.random = Random(previous_random.getrandbits(64))
-        # ret = func(world, *args, **kwargs)
-        # world.random = previous_random
         return ret
     return wrapper
