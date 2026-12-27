@@ -292,6 +292,37 @@ class DoorShuffle(ToggleSet):
     # is_keep_direction = False
 
 
+class ModifyFlyUnlocks(ToggleSet):
+    """
+    Modifies how you unlock fly destinations.
+    You can add as many of the following modifiers as you want
+
+    - **Free unlock** - Adds a free fly unlock at the start of the game
+        for a random city or town.
+    - **Town Map unlock** - Adds a fly unlock after receiving the Town
+        Map for a random city or town.
+    - **Randomize** - Puts a fly unlock for each city and town into the
+        item pool. Excludes the free unlock, if enabled.
+    - **Include Victory Road** - Includes Victory Road in non-vanilla
+        fly unlocks.
+    - **Include Pokemon League** - Includes the Pokemon League in
+        non-vanilla fly unlocks.
+    - **Disable unlock at visit** - Disables automatically unlocking the
+        fly point of cities and towns you have visited at least once.
+
+    All modifiers (except **Disable unlock at visit**) only consider
+    unlocks for cities and towns that are not immediately accessible
+    without items.
+    """
+    display_name = "Modify Fly Unlocks"
+    is_free_unlock = False
+    is_town_map_unlock = False, "Town Map unlock"
+    is_randomize = False
+    is_include_victory_road = False, "Include Victory Road"
+    is_include_pokemon_league = False, "Include Pokemon League"
+    is_disable_unlock_at_visit = False
+
+
 class SeasonControl(Choice):
     """
     Determines how seasons are handled by the game.
@@ -1094,6 +1125,7 @@ class PokemonBWOptions(PerGameCommonOptions):
     shinygendercountsanity: Shinygendercountsanity
     gendercountmode: GendercountMode
     # trainersanity: Trainersanity
+    modify_fly_unlocks: ModifyFlyUnlocks
     # door_shuffle: DoorShuffle
     season_control: SeasonControl
     modify_item_pool: ModifyItemPool

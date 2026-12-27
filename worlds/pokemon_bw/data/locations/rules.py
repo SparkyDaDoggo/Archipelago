@@ -44,6 +44,7 @@ can_use_flash: ExtendedRule = lambda state, world: (
 
 can_use_fly: ExtendedRule = lambda state, world: (
     state.has("HM02 Fly", world.player)
+    and state.has("[Event] Airspace access", world.player)
     and state.pokemon_bw_encounters[world.player].catch_any(*world.fly_species)
 )
 
@@ -358,6 +359,14 @@ has_60_species: ExtendedRule = build_seen_ext_rule(60)
 has_115_species_seen: ExtendedRule = build_seen_ext_rule(115)
 
 
+# Fly unlock requirements
+
+def build_fly_unlock_rule(reg: str) -> ExtendedRule:
+    def r(state: Union[CollectionState, "PokemonBWMixin"], world: "PokemonBWWorld") -> bool:
+        return state.has(f"Fly Unlock ({reg})", world.player)
+    return r
+
+
 # Miscellaneous/mixed requirements
 
 has_fighting_type_species: ExtendedRule = lambda state, world: (
@@ -398,5 +407,8 @@ black_version: InclusionRule = lambda world: world.options.version == "black"
 white_version: InclusionRule = lambda world: world.options.version == "white"
 bw2_backport: InclusionRule = lambda world: "backport" in world.options.b2w2_backport
 # TODO properly implement when door shuffle
-shuffled_doors: InclusionRule = lambda world: False and world.options.door_shuffle.any_shuffled()
-vanilla_doors: InclusionRule = lambda world: True or not world.options.door_shuffle.any_shuffled()
+shuffled_doors: InclusionRule = lambda world: False  # world.options.door_shuffle.any_shuffled()
+vanilla_doors: InclusionRule = lambda world: True  # not world.options.door_shuffle.any_shuffled()
+fly_relevant: InclusionRule = lambda world: (
+    world.options.modify_fly_unlocks or shuffled_doors(world)
+)

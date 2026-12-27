@@ -96,6 +96,10 @@ def patch(rom: NintendoDSRom, world_package: str, bw_patch_instance: "PokemonBWP
         Line("command", ["WorkSetConst", 0x40F3, 1024 if active_shiny_rate else 8]),
     )
 
+    # Free fly unlock
+    if slotdata["special_fly_unlocks"][0]:
+        to_insert.append(Line("command", ["FlagSet", slotdata["special_fly_unlocks"][0]]))
+
     # Other
     to_insert += (
         # Reusable items dialog
@@ -345,6 +349,17 @@ def patch(rom: NintendoDSRom, world_package: str, bw_patch_instance: "PokemonBWP
                 continue
             if (p := writes.get(line[1], False)) and p[0] != p[2]:
                 line[2] = p[0] if not p[1] else int.from_bytes(p[0], "little")
+
+    # Miscellaneous values
+    misc_addr = system_scripts.find_label(system_scripts.script_links[13])
+    writes = {
+        0x8012: (slotdata["special_fly_unlocks"][1] or 0, False, 0),  # (data, is_bytes, default)
+    }
+    while (line := system_scripts.lines[misc_addr := misc_addr + 1].parts)[0] != "VMReturn":
+        if line[0] != "WorkSetConst":
+            continue
+        if (p := writes.get(line[1], False)) and p[0] != p[2]:
+            line[2] = p[0] if not p[1] else int.from_bytes(p[0], "little")
 
     narc.files[873] = bytes(assemble(system_scripts))
     files_dump["a057/873"] = narc.files[873]

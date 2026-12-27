@@ -2,6 +2,8 @@ import io
 from typing import TYPE_CHECKING
 from zipfile import ZipFile
 
+import orjson
+
 from ...ndspy import codeCompression
 from ...ndspy.code import saveOverlayTable
 from ...ndspy.rom import NintendoDSRom
@@ -19,6 +21,7 @@ def patch(rom: NintendoDSRom, world_package: str, bw_patch_instance: "PokemonBWP
           files_dump: dict[str, bytes | bytearray]) -> None:
     from ...data import version
 
+    opt = orjson.loads(bw_patch_instance.files.get("slot_data.json", b'{}'))["options"]
     player_name = bw_patch_instance.player_name.encode()
     if len(player_name) > 32:
         # player name is too long for available space in the rom's header, so make user put in manually instead
@@ -83,10 +86,12 @@ def patch(rom: NintendoDSRom, world_package: str, bw_patch_instance: "PokemonBWP
     # Enable missing auto fly flags
     ov10 = overlay_table[10]
     ov10_data = bytearray(ov10.data)
-    ov10_data[0x1beca] = 3  # Nacrene City
-    ov10_data[0x1bef2] = 3  # Nimbasa City
-    ov10_data[0x1bf06] = 3  # Driftveil City
-    ov10_data[0x1bf42] = 3  # Opelucid City
+    if "disable unlock at visit" not in opt["modify_fly_unlocks"]:
+        for addr in range(0x1be8e, 0x1bfce + 1, 20):
+            ov10_data[addr] |= 2
+    else:
+        for addr in range(0x1be8e, 0x1bfce + 1, 20):
+            ov10_data[addr] &= 1
     ov10.data = bytes(ov10_data)
     rom.files[ov10.fileID] = ov10.save(compress=True)
     files_dump["ov10"] = rom.files[ov10.fileID]

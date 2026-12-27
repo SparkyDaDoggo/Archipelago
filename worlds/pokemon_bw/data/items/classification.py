@@ -22,3 +22,9 @@ dowsing_machine_logic: ClassificationMethod = lambda world, item: (
         world.options.randomize_hidden_items == "force_dowsing_mchn")
     else ItemClassification.useful
 )
+
+town_map_logic: ClassificationMethod = lambda world, item: (
+    ItemClassification.progression
+    if world.options.modify_fly_unlocks.is_town_map_unlock
+    else ItemClassification.useful
+)

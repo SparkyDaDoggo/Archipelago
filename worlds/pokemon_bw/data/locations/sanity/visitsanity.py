@@ -421,7 +421,7 @@ table: dict[str, VLData] = {
     "Victory Road 4F Right Cave": VLData(00000, ("Victory Road 4F Right Cave", ), None),
     "Victory Road 7F Cave": VLData(00000, ("Victory Road 7F Cave", ), None),
     "Trial Chamber": VLData(00000, ("Trial Chamber", ), None),
-    "Pokémon League Outside": VLData(00000, ("Pokémon League Outside", ), None),
+    "Pokémon League": VLData(00000, ("Pokémon League", ), None),
     "Pokémon League Pokémon Center": VLData(00000, ("Pokémon League Pokemon Center", ), None),
     "Pokémon League Main Hall": VLData(00000, ("Pokémon League Main Hall", ), None),
     "Pokémon League Shauntal's Room": VLData(00000, ("Pokémon League Shauntal's Room", ), None),

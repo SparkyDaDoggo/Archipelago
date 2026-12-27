@@ -17,6 +17,13 @@ Versions are sorted in ascending order, i.e. the most recent changes are at the 
   `soft_require_dowsing_mchn`, and `fore_require_dowsing_mchn`
   - Season-dependent hidden items will be automatically disabled if `Season Control` is set to `vanilla`
   - The script changes for `force_dowsing_mchn` were adapted from the Extra Logic plugin (@RadisNoir7)
+- Added the `Modify Fly Unlocks` option with the following modifiers:
+  - `Free unlock`
+  - `Town Map unlock`
+  - `Randomize`
+  - `Disable unlock on visit`
+  - `Include Victory Road`
+  - `Include Pokémon League`
 
 ### Bug fixes and technical stuff
 - Regions connections rework
@@ -30,6 +37,7 @@ Versions are sorted in ascending order, i.e. the most recent changes are at the 
 - Made the `Global/Dungeon 1 to 1` modifiers in wild rando fall back to `Area 1 to 1` if they are not allowed
 - Added the massage lady in Castelia City as a logical requirement for friendship evolutions
 - Added the friendship checking NPC in Icirrus City's Pokémon Fan Club as an alternative for friendship evolutions logic
+- Removed the badge gates cutscenes
 
 ### Is this version compatible with older multiworld slots and save files?
 No

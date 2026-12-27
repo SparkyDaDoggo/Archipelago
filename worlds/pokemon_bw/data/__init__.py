@@ -50,6 +50,12 @@ class ItemData(NamedTuple):
     classification: ClassificationMethod
 
 
+class FlyItemData(NamedTuple):
+    item_id: int
+    flags: int | tuple[int, int]
+    classification: ClassificationMethod
+
+
 class BadgeItemData(NamedTuple):
     item_id: int
     bit: int
@@ -246,6 +252,8 @@ class RegionData(NamedTuple):
     has_encounters: bool  # referring to map id
     full_map: bool = True  # Not a full map are e.g. Route 1 East/West
     inclusion_rule: InclusionRule | None = None
+    allow_fly: bool = False  # Majority of maps is indoors
+    fly_unlock: str | tuple[str, str] | None = None
 
 
 class RegionConnectionData(NamedTuple):

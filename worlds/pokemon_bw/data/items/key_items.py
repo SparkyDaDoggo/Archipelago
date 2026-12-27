@@ -13,12 +13,17 @@ progression: dict[str, ItemData] = {
     "Explorer Kit": ItemData(0x01AC, always_progression),
     "Loot Sack": ItemData(0x01AD, always_progression),
     "Red Chain": ItemData(0x01B9, always_progression),
+    "Town Map": ItemData(0x01BA, town_map_logic),
     "Super Rod": ItemData(0x01BF, always_progression),
     "Oak's Letter": ItemData(0x01C4, always_progression),
     "Parcel": ItemData(0x01CB, always_progression),
+    "Gracidea": ItemData(0x01D2, always_progression),
+    "Dowsing Machine": ItemData(0x01D7, dowsing_machine_logic),
     "Blue Card": ItemData(0x01D8, always_progression),
     "Basement Key": ItemData(0x01DC, always_progression),
     "Machine Part": ItemData(0x01E1, always_progression),
+    "Silver Wing": ItemData(0x01E2, always_progression),
+    "GB Sounds": ItemData(0x01F6, always_progression),
     "Tidal Bell": ItemData(0x01F7, always_progression),
     "Lock Capsule": ItemData(0x0215, always_progression),
     "Liberty Pass": ItemData(0x023E, always_progression),
@@ -26,10 +31,6 @@ progression: dict[str, ItemData] = {
     "Wingull Gram 1": ItemData(0x026F, always_progression),
     "Wingull Gram 2": ItemData(0x0270, always_progression),
     "Wingull Gram 3": ItemData(0x0271, always_progression),
-    "GB Sounds": ItemData(0x01F6, always_progression),
-    "Silver Wing": ItemData(0x01E2, always_progression),
-    "Gracidea": ItemData(0x01D2, always_progression),
-    "Dowsing Machine": ItemData(0x01D7, dowsing_machine_logic),
 }
 
 vanilla: dict[str, ItemData] = {
@@ -37,7 +38,6 @@ vanilla: dict[str, ItemData] = {
     "Bicycle": ItemData(0x01C2, always_useful),
     "Vs. Recorder": ItemData(0x01D1, always_filler),
     "Prop Case": ItemData(0x0242, always_filler),
-    "Town Map": ItemData(0x01BA, always_useful),
 }
 
 useless: dict[str, ItemData] = {

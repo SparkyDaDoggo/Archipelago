@@ -252,6 +252,7 @@ class PokemonBWWorld(World):
         self.max_sphere = 1
         self.disabled_ow_items: list[str] | None = None
         self.disabled_hidden_items: list[str] | None = None
+        self.special_fly_unlocks: tuple[str | None, str | None] = None, None
 
         self.ut_active: bool = False
         self.location_id_to_alias: dict[int, str] = {}
@@ -484,6 +485,7 @@ class PokemonBWWorld(World):
                     "shinygendersanity": self.options.shinygendersanity.value,
                     "shinygendercountsanity": self.options.shinygendercountsanity.value,
                     "gendercountmode": self.options.gendercountmode.current_key,
+                    "modify_fly_unlocks": self.options.modify_fly_unlocks.value,
                     "season_control": self.options.season_control.current_key,
                     "adjust_levels": self.options.adjust_levels.value,
                     "modify_levels": self.options.modify_levels.value,
@@ -522,6 +524,7 @@ class PokemonBWWorld(World):
                 "disallowed_all_seen_forms": self.disallowed_all_seen_forms,
                 "starting_season": self.starting_season,
                 "relic_castle_roadblock": (slot.species_id[0], slot.max_level),
+                "special_fly_unlocks": self.special_fly_unlocks,
             }
         return part
 

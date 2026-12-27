@@ -52,6 +52,7 @@ option_groups = [
         Shinygendersanity,
         Shinygendercountsanity,
         GendercountMode,
+        ModifyFlyUnlocks,
         SeasonControl,
         ModifyItemPool,
         ModifyLogic,

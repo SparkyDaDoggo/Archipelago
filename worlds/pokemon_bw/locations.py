@@ -145,9 +145,9 @@ def connect_regions(world: "PokemonBWWorld") -> None:
                 else (connection.entrance_name, ) * 2
             name1 = f"{connection.region_1} [{entrance_names[0]}]"
             name2 = f"{connection.region_2} [{entrance_names[1]}]"
-        reg1.connect(reg2, name1, rule1)
+        setattr(reg1.connect(reg2, name1, rule1), "allow_distance_calc", connection.allow_distance_calc)
         if not connection.one_way:
-            reg2.connect(reg1, name2, rule2)
+            setattr(reg2.connect(reg1, name2, rule2), "allow_distance_calc", connection.allow_distance_calc)
 
     distances: dict[str, int] = {}
     current_regions = [world.regions["Menu"]]
@@ -159,7 +159,8 @@ def connect_regions(world: "PokemonBWWorld") -> None:
                 distances[reg.name] = current_distance
                 for ex in reg.exits:
                     ex: Entrance
-                    next_regions.append(ex.connected_region)
+                    if getattr(ex, "allow_distance_calc"):  # That value not present here would be a bug
+                        next_regions.append(ex.connected_region)
         current_distance += 1
         current_regions = next_regions
         next_regions = []
