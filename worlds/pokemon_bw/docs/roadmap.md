@@ -230,6 +230,9 @@ resulted in that not really being followed, so it was changed to "whatever I wan
     - Entralinksanity
       - Receiving certain amounts of pass orbs spawns pokémon into the entra forest
       - Catching those pokémon grants location checks (independent of Dexsanity)
+    - Spindasanity
+      - Finding a certain coordinate of any spot => just 256 locations
+      - Count amount of in-logic encounter tables for catching spinda and bind logic to how many spinda places you can access
   - Fairy type
   - Levelup curve modifier
   - Door shuffle

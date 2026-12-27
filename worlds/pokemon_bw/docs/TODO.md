@@ -1,5 +1,10 @@
 # Important stuff
 
+for main branch:
+- (only if 0.4.12 happens) removed badge gates cutscenes
+- Move Reminder, Move Deleter, and Name Rater for aphone
+  - Name rater added from the start since he is not part of any logic
+
 apworld
 - Expand plugins to client
 - Proper plugin options
@@ -15,10 +20,6 @@ apworld
   - Something needed to cross quicksand in relic castle
   - Massive ocean that connects route 18, Liberty Island, and Undella Town
   - Relic Castle floors and maze rooms
-- update option guides with b2w2 backport stuff
-- check whether encounter plando still works with encounter logic rework
-- small change in route 3 connections
-- undella bay fishing logic
 
 rom
 - re-enable bianca walk in Nuvema cutscene
@@ -28,8 +29,6 @@ rom
 both
 - script commands:
   - CMD_25a has 5 params and is map change but with rail coords
-- Decrease trainer eyesight
-  - check whether a percentage multiplier can be used in the trainers script instead of writing it to the npc's params
 - Trade pokémon randomization
 - Insert code into AP menu hook, that waits for a variable being set to a script id and execute that script id
   - keep executing while id in variable, the script itself needs to remove it
@@ -38,8 +37,6 @@ both
   - Hook into gameover function and set a "send DL" flag
   - Client sets a "received DL" flag and executes DL script using remote scripts
   - Client only sends DL to server if "send DL" flag but not "received DL" is set; it resets both flags afterwards in both cases
-- Free fly destination and fly unlock rando
-  - Do all the door shuffle-relevant script changes for Nuvema-Nimbasa
 
 # Not urgent
 
@@ -63,12 +60,7 @@ both
   - ############################
   - various events force-teleporting you should be removed
   - cheren+bianca after ghetsis in nuvema town are set to in front of the lab if not triggered immediately
-  - accumula guards send you both ways
   - move striaton gym guide a bit south
-  - striaton parcel man send both ways
-  - route 3 line of pokemon, cleared after wellspring cave events
-  - make n in nacrene trigger independently of nacrene stuff, but together with cheren
-  - pinwheel shadow triad member send both ways
   - move rumination field rocks a bit
   - relic castle 1f worker send both ways
   - relic castle chased grunt running towards all entrances

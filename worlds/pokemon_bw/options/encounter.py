@@ -196,7 +196,7 @@ class RandomizeGiftPokemon(ToggleSet):
 
 class RandomizeTradePokemon(ToggleSet):
     """
-    Randomizes trade offers from NPCs. Any **Randomize ...**
+    Randomizes trade offers from NPCs. At least one **Randomize ...**
     is required for the other modifiers.
     You can add as many of the following modifiers as you want.
 
