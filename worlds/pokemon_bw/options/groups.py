@@ -68,6 +68,7 @@ option_groups = [
         AllPokemonSeen,
         MasterBallSeller,
         DecreaseTrainerEyesight,
+        PokemonBWDeathLink,
         # StartInventoryPool, not allowed in new option group
         FunnyDialog,
         PokemonBWTextPlando,

@@ -11,6 +11,7 @@ from .client.items import receive_items
 from .client.setup import early_setup, late_setup
 from .client.tracker import (set_map, set_dex_caught_seen, set_goal_bitmap, set_statics_bitmap, set_trades_bitmap,
                              set_wild_ids, set_coop_id, set_game_version)
+from .client.deathlink import receive_dl, check_send_dl
 from .data.version.game import name as game_name, patch_suffix
 
 if TYPE_CHECKING:
@@ -102,6 +103,7 @@ class PokemonBWClient(BizHawkClient):
         self.debug_halt = False
         self.current_wild_ids: tuple[int, int] = (0, 0)
         self.coop_id = -1
+        self.received_deathlink = False
 
     async def validate_rom(self, ctx: "BizHawkClientContext") -> bool:
 
@@ -189,6 +191,10 @@ class PokemonBWClient(BizHawkClient):
                     self.logger.warning(f"Missing location \"{loc_name}\" neither flag nor dex location")
         elif cmd == "RoomInfo":
             ctx.seed_name = args["seed_name"]
+        elif cmd == "Bounced":
+            if "tags" in args:
+                if "DeathLink" in args["tags"] and args["data"]["source"] != ctx.slot_info[ctx.slot].name:
+                    self.received_deathlink = True
 
     async def game_watcher(self, ctx: "BizHawkClientContext") -> None:
 
@@ -230,12 +236,14 @@ class PokemonBWClient(BizHawkClient):
             await set_statics_bitmap(self, ctx)
             await set_trades_bitmap(self, ctx)
             await set_wild_ids(self, ctx)
+            await receive_dl(self, ctx)
+            await check_send_dl(self, ctx)
 
             await receive_items(self, ctx)
 
             if self.flags_cache[0x190//8] & 1 != 0:
                 self.logger.warning("An error occurred while receiving an item ingame. "
-                                    "Please report this and what you just received to the devs.")
+                                    "Please report this and what you just received to the developer.")
 
             if await self.goal_checking_method(self, ctx):
                 await ctx.send_msgs([{"cmd": "StatusUpdate", "status": ClientStatus.CLIENT_GOAL}])

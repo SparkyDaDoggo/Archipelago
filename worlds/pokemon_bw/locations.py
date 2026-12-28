@@ -3,10 +3,10 @@ from typing import TYPE_CHECKING
 from BaseClasses import Location, Region, Entrance
 from .data import TrainerData
 from .data.version.game import name as game_name
+from .generate import SpeciesEntry, reseed
 
 if TYPE_CHECKING:
     from . import PokemonBWWorld
-    from .generate import SpeciesEntry, reseed
 
 
 class PokemonBWLocation(Location):

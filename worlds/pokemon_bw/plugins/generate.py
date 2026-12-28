@@ -2,20 +2,20 @@ import logging
 from typing import TYPE_CHECKING
 from zipfile import ZipFile
 from traceback import format_exc
+from ..generate import SpeciesEntry, reseed
 
 if TYPE_CHECKING:
     from .. import PokemonBWWorld
     from ..items import PokemonBWItem
-    from ..generate import SpeciesEntry, reseed
 
 
 def popup(error: Exception, plugin_name: str, hook: str):
-    message = (f"Following error appeared during {hook} in {plugin_name}:\n\n" +
-               format_exc() +
-               f"\n\nThe affected plugin might have only partially been applied.\n"
-               "Click OK to continue or CANCEL to abort multiworld generation.")
     try:
         import ctypes
+        message = (f"Following error appeared during {hook} in {plugin_name}:\n\n" +
+                   format_exc() +
+                   f"\n\nThe affected plugin might have only partially been applied.\n"
+                   "Click OK to continue or CANCEL to abort multiworld generation.")
         if ctypes.windll.user32.MessageBoxW(0, message, "Warning", 1) == 2:
             raise Exception("Multiworld generation was aborted by the user after a plugin threw an error")
         logging.warning(message)

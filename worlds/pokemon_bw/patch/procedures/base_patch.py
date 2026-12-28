@@ -83,15 +83,18 @@ def patch(rom: NintendoDSRom, world_package: str, bw_patch_instance: "PokemonBWP
         arm9[0x13ef0:0x13ef8] = b'\x00\xb5\x92\xf3\x75\xf8\x00\xbd'
         arm9[0xe6ec:0xe6f2] = b'\x20\x1c\x97\xf3\xa3\xfc'
 
-    # Enable missing auto fly flags
     ov10 = overlay_table[10]
     ov10_data = bytearray(ov10.data)
+    # Enable missing auto fly flags
     if "disable unlock at visit" not in opt["modify_fly_unlocks"]:
         for addr in range(0x1be8e, 0x1bfce + 1, 20):
             ov10_data[addr] |= 2
     else:
         for addr in range(0x1be8e, 0x1bfce + 1, 20):
             ov10_data[addr] &= 1
+    # Setting DeathLink flag on blackout
+    set_dl_flag_call = 0x0215f73e - 0x02155180
+    ov10_data[set_dl_flag_call:set_dl_flag_call+4] = b'\x4a\xf2\x0b\xfd'
     ov10.data = bytes(ov10_data)
     rom.files[ov10.fileID] = ov10.save(compress=True)
     files_dump["ov10"] = rom.files[ov10.fileID]
@@ -99,14 +102,14 @@ def patch(rom: NintendoDSRom, world_package: str, bw_patch_instance: "PokemonBWP
     # Portable AP menu and remote scripts
     ov21 = overlay_table[21]
     ov21_data = bytearray(ov21.data)
-    ov21_data[0x241e:0x241e+4] = b'\x1f\xf2\x6f\xfe'
-    ov21_data[0x1eda:0x1eda+4] = b'\x20\xf2\x19\xf9'
-    # ov21_data[0x214a:0x214a+36] = (b'\x0a\xd0\x98\xf6\xa8\xf8\x00\x28\x06\xd0\x28\x1c\x0a\xa9\x89\x8a\x20\xf2'
-    #                                b'\x49\xf8\x00\x28\x05\xd1\x15\x9a\x20\x1c\x29\x1c\xf1\xf7\xd2\xf9\x00\x1c')
-    # ov21_data[0x2580:0x2580+2] = b'\x01\x27'
-    # ov21_data[0x2584:0x2584+2] = b'\x00\x27'
-    # ov21_data[0x258c:0x258c+2] = b'\x39\x1c'
-    # ov21_data[0x25a6:0x25a6+10] = b'\x28\x1c\x31\x8b\x1f\xf2\x21\xfe\x00\xe0'
+    # ov21_data[0x241e:0x241e+4] = b'\x1f\xf2\x6f\xfe'
+    # ov21_data[0x1eda:0x1eda+4] = b'\x20\xf2\x19\xf9'
+    ov21_data[0x214a:0x214a+36] = (b'\x0a\xd0\x98\xf6\xa8\xf8\x00\x28\x06\xd0\x28\x1c\x0a\xa9\x89\x8a\x20\xf2'
+                                   b'\x49\xf8\x00\x28\x05\xd1\x15\x9a\x20\x1c\x29\x1c\xf1\xf7\xd2\xf9\x00\x1c')
+    ov21_data[0x2580:0x2580+2] = b'\x01\x27'
+    ov21_data[0x2584:0x2584+2] = b'\x00\x27'
+    ov21_data[0x258c:0x258c+2] = b'\x39\x1c'
+    ov21_data[0x25a6:0x25a6+10] = b'\x28\x1c\x31\x8b\x1f\xf2\x21\xfe\x00\xe0'
     ov21.data = bytes(ov21_data)
     rom.files[ov21.fileID] = ov21.save(compress=True)
     files_dump["ov21"] = rom.files[ov21.fileID]
@@ -135,7 +138,7 @@ def patch(rom: NintendoDSRom, world_package: str, bw_patch_instance: "PokemonBWP
     if rom.name[8:9] != b'W':  # Fix portable AP menu branch links to arm9 for black version
         expansion[0x24] = 0x6c
         expansion[0x34] = 0x64
-        # expansion[0xf8:0xfc] = b'\xdc\x62\x03\x02'
+        expansion[0xf8:0xfc] = b'\xdc\x62\x03\x02'
     arm7.extend(bytes((0x2a000 if rom.name[8:9] == b'W' else 0x29fe0) - len(rom.arm7)))
     arm7.extend(expansion)
 

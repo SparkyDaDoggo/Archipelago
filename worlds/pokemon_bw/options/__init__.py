@@ -6,7 +6,8 @@ from dataclasses import dataclass
 
 from BaseClasses import PlandoOptions
 from Options import (Choice, PerGameCommonOptions, Range, Toggle, PlandoTexts, OptionError,
-                     OptionCounter, StartInventoryPool, OptionDict, ItemSet, Visibility, FreeText)
+                     OptionCounter, StartInventoryPool, OptionDict, ItemSet, Visibility, FreeText, DeathLink, Option,
+                     NamedRange)
 from .sanity import (Dexsanity, Dexcountsanity, Shinysanity, Shinycountsanity, Seensanity, Seencountsanity, Formsanity,
                      Formcountsanity, Shinyformcountsanity, Shinyformsanity, Gendersanity, Gendercountsanity,
                      Shinygendersanity, Shinygendercountsanity, GendercountMode)
@@ -818,6 +819,11 @@ class DecreaseTrainerEyesight(Range):
     default = 0
 
 
+class PokemonBWDeathLink(DeathLink):
+    __doc__ = (DeathLink.__doc__ + "\n\n    In Pokemon Black and White, blacking out sends a death "
+                                   "and receiving a death causes you to black out.")
+
+
 class WonderTrade(Toggle):
     """
     Enables pokemon being sent to and received from the datastorage wonder
@@ -827,7 +833,7 @@ class WonderTrade(Toggle):
     default = False
 
 
-class MultiworldGiftPokemon(Toggle):
+class MultiworldGiftPokemon(NamedRange):
     """
     Adds pokemon to the item pool that can be obtained from an NPC in [TBD]
     after receiving the corresponding item from another player. Pokemon will
@@ -835,7 +841,23 @@ class MultiworldGiftPokemon(Toggle):
     that world (if defined).
     """
     display_name = "Multiworld Gift Pokemon"
-    default = False
+    range_start = 0
+    range_end = 100
+    special_range_names = {
+        "themed_webhost": -1,
+        "themed_games": -2,
+        "themed_players": -3,
+        "mystery_themed_webhost": -11,
+        "mystery_themed_games": -12,
+        "mystery_themed_players": -13,
+    }
+    default = 0
+
+    @classmethod
+    def from_any(cls, data: typing.Any) -> typing.Self:
+        # - list of dex numbers or species entries
+        # - "mystery X"
+        ...
 
 
 class TrapsProbability(Range):
@@ -1159,7 +1181,7 @@ class PokemonBWOptions(PerGameCommonOptions):
     # add_fairy_type: AddFairyType
     master_ball_seller: MasterBallSeller
     decrease_trainer_eyesight: DecreaseTrainerEyesight
-    # deathlink: DeathLink  # Needs to be imported from base options
+    death_link: PokemonBWDeathLink  # Needs to be imported from base options
     # wonder_trade: WonderTrade
     # multiworld_gift_pokemon: MultiworldGiftPokemon
     # traps_probability: TrapsProbability
