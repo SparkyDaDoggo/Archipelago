@@ -112,11 +112,13 @@ class PatchMethods:
     def write_contents(patch: PokemonBWPatch, opened_zipfile: ZipFile) -> None:
         from .patch.procedures import (write_text, write_wild_pokemon, write_trainer_pokemon,
                                        modify_rates, write_evolutions, write_stats, write_levelup_movesets,
-                                       write_move_data, write_type_chart, write_egg_species, write_static_pokemon)
+                                       write_move_data, write_type_chart, write_egg_species, write_static_pokemon,
+                                       write_scripts)
         from .plugins.generate import plugins_write_patch
 
         procedures: list[str] = ["base_patch", "write_text", "write_scripts"]
         write_text.write_plando(patch, opened_zipfile)
+        write_scripts.write_patch(patch, opened_zipfile)
         if patch.world.options.season_control != "vanilla":
             procedures.append("season_patch")
         # if patch.world.options.reusable_tms.current_key in ("no", "off_please", "im_serious_no", "im_a_masochist"):

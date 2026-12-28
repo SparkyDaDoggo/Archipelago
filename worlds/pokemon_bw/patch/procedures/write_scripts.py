@@ -27,7 +27,7 @@ def patch(rom: NintendoDSRom, world_package: str, bw_patch_instance: "PokemonBWP
           files_dump: dict[str, bytes | bytearray]) -> None:
     from ..script_editing import disassemble, assemble, Line
     from ...options import ReusableTMs
-    from ...data.pokemon import types, species
+    from ...data.pokemon import types
     from ...data.items import seasons
 
     narc = NARC(rom.getFileByName("a/0/5/7"))
@@ -109,7 +109,7 @@ def patch(rom: NintendoDSRom, world_package: str, bw_patch_instance: "PokemonBWP
         # Driftveil check move ID
         Line("command", ["WorkSetConst", 0x413B, slotdata["driftveil_random_move_id"]]),
         # Various checks species ID
-        Line("command", ["WorkSetConst", 0x4113, species.by_name[slotdata["other_locations_species"]].dex_number]),
+        Line("command", ["WorkSetConst", 0x4113, slotdata["other_locations_species"][0]]),
         # Initial exp multiplier
         Line("command", ["WorkSetConst", 0x40F4, opt["exp_multiplier"] - 1]),
         # B2W2 backport

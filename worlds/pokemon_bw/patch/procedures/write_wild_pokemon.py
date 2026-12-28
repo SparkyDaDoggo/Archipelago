@@ -79,7 +79,8 @@ def write_patch(bw_patch_instance: "PokemonBWPatch", opened_zipfile: zipfile.Zip
             data = slots[file_num][0]
         else:
             data = bytearray(0)
-        opened_zipfile.writestr(f"wild/{file_num}", bytes(data))
+        if any(data):
+            opened_zipfile.writestr(f"wild/{file_num}", bytes(data))
 
 
 def patch(rom: NintendoDSRom, world_package: str, bw_patch_instance: "PokemonBWPatch",
@@ -95,7 +96,7 @@ def patch(rom: NintendoDSRom, world_package: str, bw_patch_instance: "PokemonBWP
 
     for file_num in range(len(map_to_area)):
 
-        if f"wild/{file_num}" not in bw_patch_instance.files:
+        if f"wild/{file_num}" not in bw_patch_instance.files or file_num >= len(narc.files):
             continue
         game_file = bytearray(narc.files[file_num])
         patch_file = bw_patch_instance.files[f"wild/{file_num}"]

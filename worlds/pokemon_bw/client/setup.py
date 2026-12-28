@@ -25,6 +25,8 @@ async def late_setup(client: "PokemonBWClient", ctx: "BizHawkClientContext") -> 
 
     await reload_key_items(client, ctx)
     opt = ctx.slot_data["options"]
+    if opt["death_link"]:
+        await ctx.update_death_link(True)
 
     # Things that should only be done once at the start of the game
     if not client.get_flag(0x1DE):
@@ -32,20 +34,26 @@ async def late_setup(client: "PokemonBWClient", ctx: "BizHawkClientContext") -> 
         # all pokemon seen: male seen, female seen, male shown, forms seen, forms shown
         # shown flags always the later ones, so setting them to male won't change it if a different form was set ingame
         # this will be kept here in client setup instead of scripting system, because the dex flag set command cannot
-        #   differentiate gender, which will be important for Gendersanity
+        #   differentiate gender, which is important for Gendersanity
         if opt["all_pokemon_seen"]:
-            seen_flags = bytearray(b'\xff') * 0x54
+            seen_flags_male = bytearray(b'\xff') * 0x54
+            seen_flags_female = bytearray(b'\xff') * 0x54
             for dex in set(ctx.slot_data["disallowed_all_seen"]):  # iterating over set allowed here since this is not generation
-                seen_flags[(dex - 1) // 8] -= 1 << ((dex - 1) % 8)
+                seen_flags_male[(dex - 1) // 8] &= ~(1 << ((dex - 1) % 8))
+                seen_flags_female[(dex - 1) // 8] &= ~(1 << ((dex - 1) % 8))
+            for dex in set(ctx.slot_data["disallowed_all_seen_male"]):  # iterating over set allowed here since this is not generation
+                seen_flags_male[(dex - 1) // 8] &= ~(1 << ((dex - 1) % 8))
+            for dex in set(ctx.slot_data["disallowed_all_seen_female"]):  # iterating over set allowed here since this is not generation
+                seen_flags_female[(dex - 1) // 8] &= ~(1 << ((dex - 1) % 8))
             forms_flags = bytearray(b'\xff') * 9
             for form in set(ctx.slot_data["disallowed_all_seen_forms"]):  # iterating over set allowed here since this is not generation
-                forms_flags[form // 8] -= 1 << (form % 8)
+                forms_flags[form // 8] &= ~(1 << (form % 8))
             await bizhawk.write(
                 ctx.bizhawk_ctx, (
-                    (client.save_data_address + client.dex_seen_offsets[0], seen_flags, "Main RAM"),
-                    (client.save_data_address + client.dex_seen_offsets[1], seen_flags, "Main RAM"),
-                    (client.save_data_address + client.dex_display_offsets[0], seen_flags, "Main RAM"),
-                    (client.save_data_address + client.dex_display_offsets[1], seen_flags, "Main RAM"),
+                    (client.save_data_address + client.dex_seen_offsets[0], seen_flags_male, "Main RAM"),
+                    (client.save_data_address + client.dex_seen_offsets[1], seen_flags_female, "Main RAM"),
+                    (client.save_data_address + client.dex_display_offsets[0], seen_flags_male, "Main RAM"),
+                    (client.save_data_address + client.dex_display_offsets[1], seen_flags_female, "Main RAM"),
                     (client.save_data_address + client.dex_forms_offsets[0], forms_flags, "Main RAM"),
                     (client.save_data_address + client.dex_forms_offsets[2], forms_flags, "Main RAM"),
                 )
