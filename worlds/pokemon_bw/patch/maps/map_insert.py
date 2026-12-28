@@ -5,6 +5,7 @@ from ...ndspy.narc import NARC
 from ...ndspy import codeCompression
 from .data import Zone, Area, Container, Entities, Matrix, MapReplace, BuildingsBundle
 from .distances import bw2_to_bw, inclinations_translate
+from .permissions import behavior_fix
 from ..text import decode, encode
 
 if TYPE_CHECKING:
@@ -247,6 +248,14 @@ class MapPorter:
         assert incl_list[index] // 4 < len(inclinations_translate), f"Missing inclination ID {incl_list[index]}"
         incl_list[index] = inclinations_translate[incl_list[index] // 4] * 4 + (incl_list[index] & 3)
 
+    @staticmethod
+    def fix_dist_incl_bhvr(dist_list: list[int], incl_list: list[int], bhvr_list: list[int], index: int):
+        assert dist_list[index] < len(bw2_to_bw), f"Missing distance ID {dist_list[index]}"
+        dist_list[index] = bw2_to_bw[dist_list[index]]
+        assert incl_list[index] // 4 < len(inclinations_translate), f"Missing inclination ID {incl_list[index]}"
+        incl_list[index] = inclinations_translate[incl_list[index] // 4] * 4 + (incl_list[index] & 3)
+        bhvr_list[index] = behavior_fix.get(bhvr_list[index], bhvr_list[index])
+
     def port_chunk(self, old_id: int) -> tuple[Container, int]:
         if old_id not in self.cache.container:
             self.cache.container[old_id] = new_id = len(self.containers_dest.files)
@@ -254,7 +263,7 @@ class MapPorter:
             container = Container.from_bytes(self.containers_source.files[old_id])
             for perms in container.permissions:
                 for i in range(len(perms.distances)):
-                    self.fix_dist_incl(perms.distances, perms.inclinations, i)
+                    self.fix_dist_incl_bhvr(perms.distances, perms.inclinations, perms.behaviors, i)
                 for i in range(len(perms.corner_top_incs)):
                     self.fix_dist_incl(perms.corner_top_dists, perms.corner_top_incs, i)
                     self.fix_dist_incl(perms.corner_bottom_dists, perms.corner_bottom_incs, i)
@@ -266,7 +275,7 @@ class MapPorter:
         container = Container.from_bytes(self.containers_source.files[source_id])
         for perms in container.permissions:
             for i in range(len(perms.distances)):
-                self.fix_dist_incl(perms.distances, perms.inclinations, i)
+                    self.fix_dist_incl_bhvr(perms.distances, perms.inclinations, perms.behaviors, i)
             for i in range(len(perms.corner_top_incs)):
                 self.fix_dist_incl(perms.corner_top_dists, perms.corner_top_incs, i)
                 self.fix_dist_incl(perms.corner_bottom_dists, perms.corner_bottom_incs, i)
