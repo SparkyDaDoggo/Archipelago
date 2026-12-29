@@ -183,6 +183,8 @@ class PatchMethods:
         if pathlib.Path(target).exists():
             with open(target, "rb") as f:
                 header_part = f.read(0xA0)
+            # This doesn't check for the pre-release bit, thereby always re-patching.
+            # Maybe keep that for debugging purposes?
             found_rom_version = tuple(header_part[0x9D:0xA0])
             if version.rom() == found_rom_version:
                 return
