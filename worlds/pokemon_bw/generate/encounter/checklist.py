@@ -94,27 +94,44 @@ def get_species_checklist(world: "PokemonBWWorld") -> SpeciesChecklist:
                 if data not in always_required:
                     always_required.append(data)
                 break
+            raise OptionError(f"Player {world.player_name}: Generation was not able to find a fighting type pokémon "
+                              f"for the challenge rock location. Please either reduce the amount of blacklisted "
+                              f"pokémon or add **Ensure all obtainable**.")
 
         # cannot use world.disallowed_all_seen since that will only be filled at a later point
         # for simplicity, let's just assume either all forms or none are included
         # and gendersanity picks equal male and female
-        # TODO did I forget to account for the countsanities?
-        seen_amount = seensanity if isinstance(seensanity, int) else len(seensanity)
-        form_amount = 16 if formsanity else 0
-        gender_amount = (gendersanity if isinstance(gendersanity, int) else len(gendersanity)) // 2
-        auto_seen = 649 - max(seen_amount, form_amount, gender_amount) if world.options.all_pokemon_seen else 0
-        if auto_seen < 115:
+        shinycount = world.options.shinycountsanity.value
+        shinygendercount = world.options.shinycountsanity.value
+        shinyformcount = world.options.shinycountsanity.value
+        if (
+            not world.options.all_pokemon_seen or
+            world.options.dexcountsanity.value["Maximum"] or
+            world.options.seencountsanity.value["Maximum"] or
+            world.options.gendercountsanity.value["Maximum"] or
+            world.options.formcountsanity.value["Maximum"] or
+            (shinycount["Maximum"] if isinstance(shinycount, dict) else shinycount) or
+            (shinygendercount["Maximum"] if isinstance(shinygendercount, dict) else shinygendercount) or
+            (shinyformcount["Maximum"] if isinstance(shinyformcount, dict) else shinyformcount)
+        ):
+            world.auto_seen = 0
+        else:
+            seen_amount = seensanity if isinstance(seensanity, int) else len(seensanity)
+            form_amount = 16 if formsanity else 0
+            gender_amount = (gendersanity if isinstance(gendersanity, int) else len(gendersanity)) // 2
+            world.auto_seen = 649 - max(seen_amount, form_amount, gender_amount)
+        if world.auto_seen < 115:
             # Get list of ALL pokémon
             pool_115 = list(data for spec_name, data in world.species_entries.items()
                             if not data.form and spec_name not in blacklist)
-            # Removes what's already ensured
+            # Remove what's already ensured
             for spec in always_required:
                 if spec in pool_115:
                     pool_115.remove(spec)
             # Assert that there are actually 115 pokemon available
-            if len(always_required) + len(pool_115) < auto_seen:
-                raise OptionError(f"Player {world.player_name}: Less than {auto_seen} pokémon available. Please either "
-                                  f"reduce the amount of blacklisted pokémon or add **Ensure all obtainable**.")
+            if len(always_required) + len(pool_115) + world.auto_seen < 115:
+                raise OptionError(f"Player {world.player_name}: Less than {world.auto_seen} pokémon available. Please "
+                                  f"either reduce the amount of blacklisted pokémon or add **Ensure all obtainable**.")
             # Random picking begins here
             world.random.shuffle(pool_115)
             # Remove overpowered stuff and save it in case of not enough non-overpowered
@@ -125,10 +142,10 @@ def get_species_checklist(world: "PokemonBWWorld") -> SpeciesChecklist:
                     (underpowered if sum(spec.base_stats) <= threshold else overpowered).append(spec)
                 pool_115 = underpowered
             # Fill with random to get 115 total
-            always_required += (pool_115[i] for i in range(min(auto_seen-len(always_required), len(pool_115))))
+            always_required += (pool_115[i] for i in range(min(115-world.auto_seen-len(always_required), len(pool_115))))
             # Add overpowered stuff in case of not enough non-overpowered
-            if len(always_required) < auto_seen:
-                always_required += (overpowered[i] for i in range(auto_seen-len(always_required)))
+            if len(always_required) + world.auto_seen < 115:
+                always_required += (overpowered[i] for i in range(115-world.auto_seen-len(always_required)))
 
         return SpeciesChecklist(always_required, world)
 

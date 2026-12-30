@@ -253,6 +253,7 @@ class PokemonBWWorld(World):
         self.disabled_ow_items: list[str] | None = None
         self.disabled_hidden_items: list[str] | None = None
         self.special_fly_unlocks: tuple[str | None, str | None] = None, None
+        self.auto_seen = 0
 
         self.ut_active: bool = False
         self.location_id_to_alias: dict[int, str] = {}

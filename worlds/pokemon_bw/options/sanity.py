@@ -687,7 +687,7 @@ class Shinygendersanity(Toggle, DexsanityResolver):
         elif isinstance(value, int):
             if not 0 <= value <= 1298:
                 raise OptionError(f"Option {self.__class__.__name__}'s value {value} is not in range 0-1298")
-            self.value = value
+            self.value = int(value)
         else:
             super().__init__(value)
 

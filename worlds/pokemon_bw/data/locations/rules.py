@@ -265,10 +265,9 @@ def build_seen_ext_rule(x: int) -> ExtendedRule:
     """This is used by NPC locations, which do need to check for All Pokémon Seen"""
 
     def r(state: Union[CollectionState, "PokemonBWMixin"], world: "PokemonBWWorld") -> bool:
-        auto_seen = (649 - len(world.disallowed_all_seen)) if world.options.all_pokemon_seen else 0
-        if auto_seen >= x:
+        if world.auto_seen >= x:
             return True
-        found: int = auto_seen
+        found: int = world.auto_seen
         mixin = state.pokemon_bw_encounters[world.player]
         for dex in range(1, 650):
             if mixin.see(dex):
