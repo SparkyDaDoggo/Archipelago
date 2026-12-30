@@ -55,9 +55,9 @@ def create(world: "PokemonBWWorld") -> dict[str, "SpeciesEntry"]:
             mixin.max_lvl = level
         if not is_changeable_seasons and data.encounter_region[1]:
             pass
-        if is_dynamic and data.different_vanilla and not data.write & 2:
+        elif is_dynamic and data.different_vanilla and not data.write & 2:
             pass
-        if enc_regions[data.encounter_region[0]].is_bw2 and data.different_vanilla and not data.write & 2:
+        elif enc_regions[data.encounter_region[0]].is_bw2 and data.different_vanilla and not data.write & 2:
             pass
         else:
             species_data = world.species_entries_by_id[data.species_id]

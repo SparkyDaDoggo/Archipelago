@@ -41,8 +41,8 @@ def get_location_lookup_table() -> dict[str, int]:
             **shinyformcountsanity.lookup(708000),
             **gendersanity.lookup(710000),
             **gendercountsanity.lookup(712000),
-            **shinygendersanity.lookup(715000),
-            **shinygendercountsanity.lookup(717000),
+            **shinygendersanity.lookup(716000),
+            **shinygendercountsanity.lookup(718000),
         }
     return ret
 

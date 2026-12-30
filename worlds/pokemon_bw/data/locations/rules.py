@@ -410,3 +410,6 @@ vanilla_doors: InclusionRule = lambda world: True  # not world.options.door_shuf
 fly_relevant: InclusionRule = lambda world: (
     world.options.modify_fly_unlocks or shuffled_doors(world)
 )
+fighting_type_available: InclusionRule = lambda world: (
+    any("Fighting" in data.types for data in world.species_entries.values())
+)

@@ -31,21 +31,25 @@ def create(world: "PokemonBWWorld", catchable_species_data: dict[str, "SpeciesEn
 
     r: "Region" = world.regions["Pokédex"]
     option = world.options.gendercountsanity
-    genderable_dex = set()  # Only for counting
+    only_male_dex = set()  # Only for counting
+    only_female_dex = set()  # Only for counting
     is_any_gender = world.options.gendercountmode == "any"
-    for data in seeable_species_data.values():
-        if data.gender_ratio in world.options.gendersanity.gender_threshold:
-            genderable_dex.add(data.dex_number)
+    for (_, gender), data in seeable_species_data.items():
+        if data.gender_ratio in world.options.gendersanity.gender_threshold and gender in (0, 1):
+            (only_male_dex, only_female_dex)[gender].add(data.dex_number)
     for data in catchable_species_data.values():
         if data.gender_ratio in world.options.gendersanity.gender_threshold:
-            genderable_dex.add(data.dex_number)
-    maximum = min(len(genderable_dex) * 2, option["Maximum"])
+            only_male_dex.add(data.dex_number)
+            only_female_dex.add(data.dex_number)
+    maximum = min(len(only_male_dex) + len(only_female_dex), option["Maximum"])
 
     def create_location(count: int, gender_name: str, gender: int) -> None:
         loc_name = f"Pokédex - See {count} {gender_name} Pokémon"
         l: PokemonBWLocation = PokemonBWLocation(world.player, loc_name, world.location_name_to_id[loc_name], r)
         rule_count = count if not is_any_gender else (count // 2 + count % 2)
-        l.access_rule = get_rule(min(rule_count + option["Leniency"], maximum), gender)
+        l.access_rule = get_rule(min(rule_count + option["Leniency"], maximum,
+                                     len(only_male_dex if not gender else only_female_dex) if gender in (0, 1) else
+                                     (len(only_male_dex) + len(only_female_dex))), gender)
         r.locations.append(l)
 
     if is_any_gender:
@@ -56,8 +60,9 @@ def create(world: "PokemonBWWorld", catchable_species_data: dict[str, "SpeciesEn
         if maximum == option["Maximum"] and maximum % option["Steps"]:
             create_location(maximum, "gendered", 2)
     else:
-        max_per_gender = min(maximum, len(genderable_dex))
-        male_loc_count = world.random.randint(maximum - max_per_gender, max_per_gender)
+        max_male = min(maximum, len(only_male_dex))
+        max_female = min(maximum, len(only_female_dex))
+        male_loc_count = world.random.randint(maximum - max_female, max_male)
         female_loc_count = maximum - male_loc_count
         assert male_loc_count + female_loc_count == maximum
         for c in range(1, male_loc_count+1):

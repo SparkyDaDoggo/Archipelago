@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 from BaseClasses import PlandoOptions
 from Options import (Choice, PerGameCommonOptions, Range, Toggle, PlandoTexts, OptionError,
-                     OptionCounter, StartInventoryPool, OptionDict, ItemSet, Visibility, FreeText, DeathLink, Option,
+                     OptionCounter, StartInventoryPool, OptionDict, ItemSet, Visibility, FreeText, DeathLink,
                      NamedRange)
 from .sanity import (Dexsanity, Dexcountsanity, Shinysanity, Shinycountsanity, Seensanity, Seencountsanity, Formsanity,
                      Formcountsanity, Shinyformcountsanity, Shinyformsanity, Gendersanity, Gendercountsanity,
@@ -1097,7 +1097,7 @@ def fix_deprecated(world: "PokemonBWWorld"):
     opt = world.options
     if opt.randomize_hidden_items == RandomizeHiddenItems.default:
         if not opt.modify_logic._is_require_dowsing:
-            opt.randomize_hidden_items = RandomizeHiddenItems.option_randomize
+            opt.randomize_hidden_items.value = RandomizeHiddenItems.option_randomize
 
 
 @dataclass

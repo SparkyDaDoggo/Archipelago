@@ -40,7 +40,8 @@ table: dict[str, FlagLocationData] = {
     "Nacrene City - Item from Bianca": FlagLocationData(0x18F, always_default, "Nacrene City", None, IF(shuffled_doors, has_defeated_nacrene_gym)),
     "Nacrene City - Item from Lenora after Relic Castle": FlagLocationData(0x195, always_default, "Nacrene City", None, has_confronted_ghetsis_relic_castle),
     "Nacrene Gym - Gym guide item": FlagLocationData(119, always_default, "Nacrene Gym", None, None),
-    "Pinwheel Forest Outside - Item from challenge rock": FlagLocationData(0x1B8, always_default, "Pinwheel Forest Outside", None, has_fighting_type_species),
+    "Pinwheel Forest Outside - Item from challenge rock": FlagLocationData(
+        0x1B8, fighting_type_dependant, "Pinwheel Forest Outside", None, IF(fighting_type_available, has_fighting_type_species)),
     "Pinwheel Forest - Item from ranger Forrest": FlagLocationData(1420+26, always_default, "Pinwheel Forest West", None, None),
     "Pinwheel Forest - Item from ranger Audra": FlagLocationData(1420+29, always_default, "Pinwheel Forest West", None, None),
     "Pinwheel Forest - Item from ranger Irene": FlagLocationData(1420+27, always_default, "Pinwheel Forest West", None, None),

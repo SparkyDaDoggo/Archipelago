@@ -31,3 +31,9 @@ post_ghetsis: ProgressTypeMethod = lambda world: (
     if world.options.goal.value in ("ghetsis", ["ghetsis"])
     else LocationProgressType.DEFAULT
 )
+
+fighting_type_dependant: ProgressTypeMethod = lambda world: (
+    LocationProgressType.EXCLUDED
+    if not any("Fighting" in data.types for data in world.species_entries.values())
+    else LocationProgressType.DEFAULT
+)
