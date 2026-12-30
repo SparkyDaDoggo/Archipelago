@@ -25,7 +25,7 @@ def write_patch(bw_patch_instance: "PokemonBWPatch", opened_zipfile: zipfile.Zip
 
 def patch(rom: NintendoDSRom, world_package: str, bw_patch_instance: "PokemonBWPatch",
           files_dump: dict[str, bytes | bytearray]) -> None:
-    from ..script_editing import disassemble, assemble, Line
+    from ..script.script_editing import disassemble, assemble, Line
     from ...options import ReusableTMs
     from ...data.pokemon import types
     from ...data.items import seasons

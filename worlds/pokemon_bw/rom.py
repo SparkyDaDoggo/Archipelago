@@ -225,7 +225,7 @@ class PatchMethods:
             patch_procedures[prod](rom, __name__, patch, files_dump)
         plugins_patch(patch, rom, files_dump)
         if get_settings()["pokemon_bw_settings"]["extract_text"]:
-            from .patch import text_extractor
+            from .patch.text import text_extractor
             text_extractor.extract(rom, target)
 
         with open(target, 'wb') as f:
