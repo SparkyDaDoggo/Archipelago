@@ -24,7 +24,7 @@ def create(world: "PokemonBWWorld", catchable_species_data: dict[str, "SpeciesEn
         return
 
     def get_rule(dex: int) -> Callable[[CollectionState], bool]:
-        return lambda state: any(state.pokemon_bw_encounters[world.player].catch(dex))
+        return lambda state: state.pokemon_bw_encounters[world.player].catch(dex)
 
     r: "Region" = world.regions["Pokédex"]
     catchable_dex: list[str] = []

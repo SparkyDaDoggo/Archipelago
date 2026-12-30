@@ -139,9 +139,7 @@ can_catch_all_deerlings: ExtendedRule = lambda state, world: (
         not world.options.randomize_wild_pokemon.is_randomize
         and world.options.season_control == "vanilla"
     )
-    or state.has_all((
-        "Deerling (Spring)", "Deerling (Summer)", "Deerling (Autumn)", "Deerling (Winter)"
-    ), world.player)
+    or state.pokemon_bw_encounters[world.player].catch_all((585, 0), (585, 1), (585, 2), (585, 3))
 )
 
 encounter_can_set_spring: ExtendedRule = lambda state, world: (

@@ -3,6 +3,7 @@ from typing import Self, TYPE_CHECKING, Iterator, Literal, Callable, TypeVar, It
 
 from ..data import InclusionRule, ExtendedRule, SpeciesData, LevelUpMovesetData, TMHMMovesetData, MoveData, \
     EntranceKey, ExtRulesTuple
+from ..data.locations.encounters.regions import region_list
 from ..data.pokemon import movesets_level_up, movesets_tm_hm
 from ..data.locations.encounters.methods import methods_table
 
@@ -366,7 +367,7 @@ class CopyChecklist:
     by_file: list[tuple[list[CopyGroup | None], ...] | None]
 
     def __init__(self):
-        self.by_file = [None for _ in range(112)]
+        self.by_file = [None for _ in range(len(region_list))]
 
     def merge(self, e1: EncounterEntry, e2: EncounterEntry, chance1: int, chance2: int):
         self._check_file_list(e1)

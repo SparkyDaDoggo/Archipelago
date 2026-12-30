@@ -1,4 +1,3 @@
-import time
 from typing import Self, TYPE_CHECKING, Callable
 
 from BaseClasses import MultiWorld, CollectionState, Item

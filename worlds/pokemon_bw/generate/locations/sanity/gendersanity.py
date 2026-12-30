@@ -29,11 +29,16 @@ def create(world: "PokemonBWWorld", catchable_species_data: dict[str, "SpeciesEn
 
     r: "Region" = world.regions["Pokédex"]
     genderable_dex: list[str] = []
+    only_male_dex: list[str] = []
+    only_female_dex: list[str] = []
     male_loc_dexgend_numbers: list[int] = []
     female_loc_dexgend_numbers: list[int] = []
-    for data in seeable_species_data.values():
-        if data.dex_name not in genderable_dex and data.gender_ratio in world.options.gendersanity.gender_threshold:
-            genderable_dex.append(data.dex_name)
+    for (_, gender), data in seeable_species_data.items():
+        if gender not in (0, 1):
+            continue
+        _dex_list = (only_male_dex, only_female_dex)[gender]
+        if data.dex_name not in _dex_list and data.gender_ratio in world.options.gendersanity.gender_threshold:
+            _dex_list.append(data.dex_name)
     for data in catchable_species_data.values():
         if data.dex_name not in genderable_dex and data.gender_ratio in world.options.gendersanity.gender_threshold:
             genderable_dex.append(data.dex_name)
@@ -55,11 +60,16 @@ def create(world: "PokemonBWWorld", catchable_species_data: dict[str, "SpeciesEn
             dex_num: int
             gender_id: int
             pokemon = by_number[dex_num]
-            if pokemon in genderable_dex:
+            if pokemon in genderable_dex or pokemon in (only_male_dex, only_female_dex)[gender_id]:
                 gender = "female" if gender_id else "male"
                 create_location(f"Pokédex - See a {gender} {pokemon}")
     else:
-        possible = [(p, g) for g in ("male", "female") for p in genderable_dex]
+        possible = sorted({
+            (p, g)
+            for l, g in ((genderable_dex, "male"), (genderable_dex, "female"),
+                         (only_male_dex, "male"), (only_female_dex, "female"))
+            for p in l
+        })
         world.random.shuffle(possible)
         for _ in range(min(world.options.gendersanity.value, len(possible))):
             chosen = possible.pop()
