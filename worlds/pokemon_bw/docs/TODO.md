@@ -4,21 +4,13 @@ for main branch/bugs:
 - breeding broken, possibly because of egg species rando
 - randomized move types are never electric
 - client repeatedly sends statics and trades bitmap
+- port checklist fixes to main branch (includes things in \_\_init__ and rules)
 
 apworld
 - Expand plugins to client
 - Proper plugin options
 - import plugin packages and classes while the main apworld itself is getting imported
 - Proper patching cache, which is also provided to plugins
-- Customize roadblocks and overworld
-  - Enabling/Disabling all roadblocks
-  - Extra cuttable trees
-  - Sudowodo trees
-  - Rock Smash rocks
-  - Something with the badge gates
-  - Something needed to cross quicksand in relic castle
-  - Massive ocean that connects route 18, Liberty Island, and Undella Town
-  - Relic Castle floors and maze rooms
 
 rom
 - re-enable bianca walk in Nuvema cutscene
@@ -31,6 +23,15 @@ both
 - Move Reminder, Move Deleter, and Name Rater for aphone
   - Name rater added from the start since he is not part of any logic
 - Trade pokémon randomization
+- Customize roadblocks and overworld
+  - Enabling/Disabling all roadblocks
+  - Extra cuttable trees
+  - Sudowodo trees
+  - Rock Smash rocks
+  - Something with the badge gates
+  - Something needed to cross quicksand in relic castle
+  - Massive ocean that connects route 18, Liberty Island, and Undella Town
+  - Relic Castle floors and maze rooms
 
 # Not urgent
 

@@ -171,6 +171,9 @@ resulted in that not really being followed, so it was changed to "whatever I wan
   - Relic Castle floors and maze rooms
     - Enable encounters on more maps
     - Enable seasonal encounter splits on more maps
+- Fly unlock rando
+- Free/Town Map fly unlock
+- DeathLink
 
 ### Required for 1.0.0
 
@@ -247,14 +250,12 @@ resulted in that not really being followed, so it was changed to "whatever I wan
     - New statics on BW2 maps
     - Ingo&Emmet fights
     - Extra Alder fight in his house (with b2w2 backport enabled)
-  - Free fly destination
   - Trainer randomization (i.e. what trainer you're actually battling against)
     - With plando capabilities
   - Boss Fight Plando (gym leaders, elite four (first+second run), Alder, N (N's Castle), Ghetsis, Cheren/Bianca (postgame))
     - Sounds kinda unnecessary, but is intended as a concept for the core PlandoBosses option
   - Story fight Plando (Cheren, Bianca, N, ...)
     - Maybe make it a part of Boss Fight Plando
-  - DeathLink
   - Wonder trade
   - Multiworld gift Pokémon, custom option
     - simple number for random species of that amount
@@ -279,7 +280,7 @@ resulted in that not really being followed, so it was changed to "whatever I wan
   - Many QoL things that require assembly to make them toggleable
 - Offline singleplayer
   - i.e. generating a single world will produce a romhack playable without connecting to a server
-  - Some features won't be compatible with, e.g. Dexsanity
+  - Some features will require some special handling using variables, e.g. Dexsanity
 - Display other players and item names ingame
 - Universal language support
 - Traps

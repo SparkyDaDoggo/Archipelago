@@ -94,6 +94,7 @@ def get_species_checklist(world: "PokemonBWWorld") -> SpeciesChecklist:
                 if data not in always_required:
                     always_required.append(data)
                 break
+        else:
             raise OptionError(f"Player {world.player_name}: Generation was not able to find a fighting type pokémon "
                               f"for the challenge rock location. Please either reduce the amount of blacklisted "
                               f"pokémon or add **Ensure all obtainable**.")

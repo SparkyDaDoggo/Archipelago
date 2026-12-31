@@ -41,6 +41,7 @@ Versions are sorted in ascending order, i.e. the most recent changes are at the 
 - Added the friendship checking NPC in Icirrus City's Pokémon Fan Club as an alternative for friendship evolutions logic
 - Made text dumping happen after plugins
 - Expanded reseed usage
+- Fixed encounter-related generation failures resulting from not enabling `All Pokémon Seen`
 
 ### Is this version compatible with older multiworld slots and save files?
 No
